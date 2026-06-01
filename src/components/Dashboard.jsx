@@ -36,6 +36,9 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
   const [sortColumn, setSortColumn] = useState('score') // 'score' or 'rating'
   const [sortDirection, setSortDirection] = useState('desc') // 'asc' or 'desc'
   const [currentPage, setCurrentPage] = useState(1)
+  const [labSearchFilter, setLabSearchFilter] = useState('')
+  const [minRatings, setMinRatings] = useState('all') // 'all', '5', '10', '20'
+  const [expandedIssue, setExpandedIssue] = useState(null) // Track which platform issue is expanded
   const itemsPerPage = 20
 
   // Reset to page 1 when time range or view changes
@@ -535,6 +538,7 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
                     Rating {sortColumn === 'rating' && (sortDirection === 'asc' ? '↑' : '↓')}
                   </th>
                   <th>Category</th>
+                  <th>Scope</th>
                   <th>Comment</th>
                   <th>Problem Identified</th>
                 </tr>
@@ -554,6 +558,19 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
                     </td>
                     <td className="table-cell-secondary">
                       {item.insights?.category || '-'}
+                    </td>
+                    <td className="table-cell-secondary">
+                      {item.insights?.issue_scope === 'platform_wide' ? (
+                        <span style={{ color: COLORS.error, fontSize: '0.85rem' }} title="Infrastructure/platform issue affecting multiple labs">
+                          🌐 Platform
+                        </span>
+                      ) : item.insights?.issue_scope === 'lab_specific' ? (
+                        <span style={{ color: COLORS.primary, fontSize: '0.85rem' }} title="Issue specific to this lab's content">
+                          📝 Lab
+                        </span>
+                      ) : (
+                        <span style={{ opacity: 0.5, fontSize: '0.85rem' }}>-</span>
+                      )}
                     </td>
                     <td className="comment-cell">{item.comment}</td>
                     <td className="table-cell-tertiary">
@@ -733,7 +750,7 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
                 </div>
                 <div className="metric-detail">
                   {analysis.trends?.week ? (
-                    `${analysis.trends.week.previousAvg.toFixed(1)} → ${analysis.trends.week.currentAvg.toFixed(1)} (${analysis.trends.week.change >= 0 ? '+' : ''}${analysis.trends.week.change.toFixed(1)}%)`
+                    `${analysis.trends.week.previousAvg.toFixed(2)} → ${analysis.trends.week.currentAvg.toFixed(2)} (${analysis.trends.week.change >= 0 ? '+' : ''}${analysis.trends.week.change.toFixed(1)}%)`
                   ) : 'Insufficient data'}
                 </div>
               </div>
@@ -969,6 +986,192 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
             </div>
           )}
 
+          {/* Platform-Wide Issues */}
+          {analysis.platformIssues && analysis.platformIssues.length > 0 && (
+            <div className="section-card">
+              <h3>
+                <span className="status-indicator" style={{ background: COLORS.error }}></span>
+                Platform-Wide Issues
+              </h3>
+              <p className="section-subtitle">
+                Issues affecting multiple labs (not lab-specific) - Click any row to see affected labs
+              </p>
+              <div className="table-container" style={{ maxHeight: '500px', overflowY: 'auto' }}>
+                <table className="feedback-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '30px' }}></th>
+                      <th>Issue Pattern</th>
+                      <th>Total Mentions</th>
+                      <th>Labs Affected</th>
+                      <th>Avg Rating</th>
+                      <th>Sample Comment</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {analysis.platformIssues.map((issue, index) => (
+                      <>
+                        <tr
+                          key={index}
+                          onClick={() => setExpandedIssue(expandedIssue === index ? null : index)}
+                          style={{
+                            cursor: 'pointer',
+                            backgroundColor: expandedIssue === index
+                              ? (theme === 'light' ? '#f5f5f5' : '#1e2936')
+                              : 'transparent'
+                          }}
+                        >
+                          <td style={{ textAlign: 'center', fontSize: '0.9rem' }}>
+                            {expandedIssue === index ? '▼' : '▶'}
+                          </td>
+                          <td style={{ fontWeight: '600' }}>{issue.pattern}</td>
+                          <td>{issue.totalMentions}</td>
+                          <td>
+                            <span style={{
+                              color: issue.affectedLabCount > 10 ? COLORS.error :
+                                     issue.affectedLabCount > 5 ? COLORS.warning :
+                                     theme === 'light' ? COLORS.grey[700] : '#e8eef5',
+                              fontWeight: issue.affectedLabCount > 10 ? '600' : '400'
+                            }}>
+                              {issue.affectedLabCount} labs
+                            </span>
+                          </td>
+                          <td>
+                            <span className="rating-badge low">
+                              {issue.avgRating}/5
+                            </span>
+                          </td>
+                          <td className="comment-cell" style={{ maxWidth: '400px' }}>
+                            {issue.sampleComments && issue.sampleComments[0]
+                              ? issue.sampleComments[0].substring(0, 100) + (issue.sampleComments[0].length > 100 ? '...' : '')
+                              : '-'}
+                          </td>
+                        </tr>
+                        {expandedIssue === index && (
+                          <tr key={`${index}-expanded`}>
+                            <td colSpan={6} style={{
+                              backgroundColor: theme === 'light' ? '#fafafa' : '#0d1117',
+                              padding: '1rem'
+                            }}>
+                              <div style={{ marginBottom: '0.5rem', fontWeight: '600' }}>
+                                Affected Labs ({issue.affectedLabCount}):
+                              </div>
+                              <ul style={{
+                                columnCount: issue.affectedLabCount > 10 ? 2 : 1,
+                                margin: 0,
+                                paddingLeft: '1.5rem',
+                                fontSize: '0.9rem',
+                                lineHeight: '1.6'
+                              }}>
+                                {issue.affectedLabs.map((lab, labIndex) => (
+                                  <li key={labIndex}>{lab}</li>
+                                ))}
+                                {issue.affectedLabCount > issue.affectedLabs.length && (
+                                  <li style={{ fontStyle: 'italic', color: theme === 'light' ? '#666' : '#9ca3af' }}>
+                                    ... and {issue.affectedLabCount - issue.affectedLabs.length} more labs
+                                  </li>
+                                )}
+                              </ul>
+                            </td>
+                          </tr>
+                        )}
+                      </>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="section-subtitle" style={{ marginTop: '1rem', fontSize: '0.85rem' }}>
+                💡 These issues require infrastructure/platform team attention, not individual lab authors
+              </p>
+            </div>
+          )}
+
+          {/* All Labs by Issue Rate */}
+          {metrics.labStats && metrics.labStats.length > 0 && (() => {
+            // Apply filters
+            let filteredLabs = metrics.labStats
+
+            // Filter by minimum ratings
+            if (minRatings !== 'all') {
+              const threshold = parseInt(minRatings)
+              filteredLabs = filteredLabs.filter(lab => lab.totalRatings >= threshold)
+            }
+
+            // Filter by search text
+            filteredLabs = filteredLabs.filter(lab =>
+              lab.labName.toLowerCase().includes(labSearchFilter.toLowerCase())
+            )
+
+            return (
+              <div className="section-card">
+                <h3>
+                  All Labs Ranked by Issue Rate
+                </h3>
+                <p className="section-subtitle">
+                  All labs sorted by percentage of low ratings (1-2 stars) - {filteredLabs.length} of {metrics.labStats.length} labs shown
+                </p>
+                <div style={{ marginBottom: '1rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <select
+                    value={minRatings}
+                    onChange={(e) => setMinRatings(e.target.value)}
+                    className="time-range-select"
+                    style={{ width: '200px' }}
+                  >
+                    <option value="all">All Labs</option>
+                    <option value="5">≥5 ratings</option>
+                    <option value="10">≥10 ratings</option>
+                    <option value="20">≥20 ratings</option>
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="Search labs..."
+                    value={labSearchFilter}
+                    onChange={(e) => setLabSearchFilter(e.target.value)}
+                    className="time-range-select"
+                    style={{ width: '300px' }}
+                  />
+                </div>
+                <div className="table-container" style={{ maxHeight: '600px', overflowY: 'auto' }}>
+                  <table className="feedback-table">
+                    <thead>
+                      <tr>
+                        <th>Lab Name</th>
+                        <th>Total Ratings</th>
+                        <th>Avg Rating</th>
+                        <th>Low Ratings</th>
+                        <th>Issue Rate</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredLabs.map((lab, index) => (
+                        <tr key={index}>
+                          <td style={{ maxWidth: '400px' }}>{lab.labName}</td>
+                          <td>{lab.totalRatings}</td>
+                          <td>
+                            <span className={`rating-badge ${lab.avgRating < 3 ? 'low' : ''}`}>
+                              {lab.avgRating}/5
+                            </span>
+                          </td>
+                          <td>{lab.lowRatingCount}</td>
+                          <td>
+                            <span style={{
+                              color: lab.lowRatingPct > 20 ? COLORS.error :
+                                     lab.lowRatingPct > 10 ? COLORS.warning :
+                                     theme === 'light' ? COLORS.grey[700] : '#e8eef5',
+                              fontWeight: lab.lowRatingPct > 20 ? '600' : '400'
+                            }}>
+                              {lab.lowRatingPct}%
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )
+          })()}
+
           {/* Top Issues Summary (from AI Insights) */}
           {aiInsights && aiInsights.results && aiInsights.results.length > 0 && (() => {
             // Get actionable comments
@@ -1068,6 +1271,7 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
                     <tr>
                       <th>Date</th>
                       <th>Rating</th>
+                      <th>Lab</th>
                       <th>Comment</th>
                       <th>
                         <span
@@ -1087,6 +1291,9 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
                           <span className="rating-badge low">
                             {rating.rating}/5
                           </span>
+                        </td>
+                        <td className="table-cell-secondary" style={{ maxWidth: '250px' }}>
+                          {rating.labName || 'Unknown Lab'}
                         </td>
                         <td className="comment-cell">{rating.comment}</td>
                         <td>
