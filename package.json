@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "description": "RHDP Feedback Analytics Dashboard",
   "type": "module",
-  "homepage": "https://erxu-prog.github.io/feedback-dashboard",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
