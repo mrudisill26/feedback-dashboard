@@ -1,11 +1,11 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, Tooltip as ChartTooltip, Legend } from 'chart.js'
-import { Bar, Line } from 'react-chartjs-2'
+import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, Tooltip as ChartTooltip, Legend, ScatterController } from 'chart.js'
+import { Bar, Line, Scatter } from 'react-chartjs-2'
 import { format, parseISO } from 'date-fns'
 import './Dashboard.css'
 
 // Register ChartJS components
-ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, ChartTooltip, Legend)
+ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, ChartTooltip, Legend, ScatterController)
 
 // Professional color palette
 const COLORS = {
