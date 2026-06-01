@@ -739,6 +739,7 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
             <option value="labs">Labs Performance</option>
             <option value="ratings">Ratings Analysis</option>
             <option value="ai-insights">AI Insights</option>
+            <option value="slack">Slack Insights</option>
           </select>
 
           <button
@@ -1735,6 +1736,47 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
           )
         }
       })()}
+
+      {/* Slack Insights */}
+      {view === 'slack' && (
+        <div className="slack-insights">
+          <div className="section-card">
+            <h2 style={{ color: theme === 'light' ? '#1a1a1a' : '#e8eef5', marginBottom: '1rem' }}>
+              Slack Insights
+            </h2>
+            <p className="section-subtitle" style={{ marginBottom: '1.5rem' }}>
+              Qualitative analysis of bugs and performance issues from Slack channel discussions
+            </p>
+
+            <div style={{
+              padding: '2rem',
+              textAlign: 'center',
+              background: theme === 'light' ? '#f5f5f5' : '#161b22',
+              borderRadius: '8px',
+              border: `1px dashed ${theme === 'light' ? '#ddd' : '#30363d'}`
+            }}>
+              <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>💬</div>
+              <h3 style={{ color: theme === 'light' ? '#333' : '#c9d1d9', marginBottom: '0.5rem' }}>
+                Slack Integration Coming Soon
+              </h3>
+              <p style={{ color: theme === 'light' ? '#666' : '#9ca3af', marginBottom: '1.5rem' }}>
+                Configure your Slack bot credentials to start analyzing channel messages for bugs and performance issues.
+              </p>
+              <div style={{
+                display: 'inline-block',
+                padding: '0.75rem 1.5rem',
+                background: theme === 'light' ? '#fff' : '#0d1117',
+                border: `1px solid ${theme === 'light' ? '#ddd' : '#30363d'}`,
+                borderRadius: '6px',
+                fontSize: '0.9rem',
+                color: theme === 'light' ? '#666' : '#9ca3af'
+              }}>
+                <strong>Next Steps:</strong> Provide Slack bot token and channel ID
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   )
