@@ -379,12 +379,22 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
       return (
         <div className="section-card">
           <h2>AI Insights</h2>
-          <p style={{ color: '#666' }}>AI analysis data not available.</p>
+          <p style={{ color: theme === 'light' ? '#666' : '#9ca3af' }}>AI analysis data not available.</p>
+          <p style={{ color: theme === 'light' ? '#666' : '#9ca3af', fontSize: '0.9rem', marginTop: '0.5rem' }}>
+            Run the AI analysis script to generate insights.
+          </p>
         </div>
       )
     }
 
-    if (!aiInsightsData) return null
+    if (!aiInsightsData) {
+      return (
+        <div className="section-card">
+          <h2>AI Insights</h2>
+          <p style={{ color: theme === 'light' ? '#666' : '#9ca3af' }}>Loading AI insights data...</p>
+        </div>
+      )
+    }
 
     const { results, total, status, allResults, qualityBreakdown, issueCategories, actionableComments } = aiInsightsData
 
