@@ -1204,14 +1204,6 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
         try {
           return (
             <>
-              {/* Rating Analysis Header */}
-              <div className="section-card" style={{ marginBottom: '1.25rem' }}>
-                <h2>Rating Distribution Analysis</h2>
-                <p className="section-subtitle">
-                  Deep dive into how customers rate the platform across {metrics.totalRatings} total ratings
-                </p>
-              </div>
-
           {/* Charts - Now in Ratings View */}
           <div className="charts-grid">
             <div className="chart-card">
