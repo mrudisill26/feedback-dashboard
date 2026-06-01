@@ -5,22 +5,30 @@ import './App.css'
 function App() {
   const [data, setData] = useState({
     analysis: null,
+    aiInsights: null,
     loading: true,
     error: null
   })
+  const [refreshing, setRefreshing] = useState(false)
 
-  useEffect(() => {
-    const loadData = async () => {
+  const loadData = async () => {
       try {
-        const response = await fetch('/data/analysis.json')
-        const analysis = await response.json()
+        const [analysisResponse, aiResponse] = await Promise.all([
+          fetch('/data/analysis.json'),
+          fetch('/data/ai_analysis_full.json').catch(() => null)
+        ])
+
+        const analysis = await analysisResponse.json()
+        const aiInsights = aiResponse ? await aiResponse.json() : null
 
         setData({
           analysis,
+          aiInsights,
           loading: false,
           error: null
         })
       } catch (error) {
+        console.error('Error loading data:', error)
         setData(prev => ({
           ...prev,
           loading: false,
@@ -29,6 +37,13 @@ function App() {
       }
     }
 
+  const handleRefresh = async () => {
+    setRefreshing(true)
+    await loadData()
+    setRefreshing(false)
+  }
+
+  useEffect(() => {
     loadData()
   }, [])
 
@@ -52,7 +67,12 @@ function App() {
 
   return (
     <div className="app">
-      <Dashboard analysis={data.analysis} />
+      <Dashboard
+        analysis={data.analysis}
+        aiInsights={data.aiInsights}
+        onRefresh={handleRefresh}
+        refreshing={refreshing}
+      />
     </div>
   )
 }

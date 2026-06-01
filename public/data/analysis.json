@@ -1,31 +1,102 @@
 {
-  "generated_at": "2026-05-28T10:45:43.172855",
-  "data_summary": {
-    "total_ratings": 2395,
-    "total_incidents": 838,
-    "total_feature_requests": 100,
-    "date_range": {
-      "earliest": "2024-01-02",
-      "latest": "2026-05-27"
-    }
-  },
+  "generated_at": "2026-06-01T11:49:15.879367",
+  "data_source": "MCP Database (live query)",
   "metrics": {
     "all": {
-      "totalRatings": 2395,
-      "avgRating": 3.15,
-      "positivePercentage": 47.4,
-      "negativePercentage": 38.3,
+      "totalRatings": 27679,
+      "avgRating": 4.66,
+      "positivePercentage": 91.6,
+      "negativePercentage": 4.0,
       "ratingDistribution": {
-        "5 Stars": 812,
-        "4 Stars": 324,
-        "3 Stars": 341,
-        "2 Stars": 246,
-        "1 Star": 672
+        "5 Stars": 22460,
+        "4 Stars": 2892,
+        "3 Stars": 1220,
+        "2 Stars": 328,
+        "1 Star": 779
       },
-      "totalIncidents": 838,
-      "activeIncidents": 75,
+      "recentLowRatings": [
+        {
+          "date": "2024-01-02",
+          "rating": 2,
+          "comment": "the instance is running OpenShift 4.11 so it is not a supported instance of OpenShift due to 4.14 being out. We cannot update the version in the IBM console because we do not have the permissions. ",
+          "requestId": "2ab1b602-2560-4a8c-90c4-3f778b7e1bff",
+          "requestIdShort": "2ab1b602"
+        },
+        {
+          "date": "2024-01-03",
+          "rating": 1,
+          "comment": "convert2rhel version is outdated and no way to update it",
+          "requestId": "37b7ae73-4c3b-4b18-baf2-b732cf513c94",
+          "requestIdShort": "37b7ae73"
+        },
+        {
+          "date": "2024-01-04",
+          "rating": 1,
+          "comment": "unstable.",
+          "requestId": "07ecf619-7fa0-4bf3-afc8-7b9b8c03e315",
+          "requestIdShort": "07ecf619"
+        },
+        {
+          "date": "2024-01-04",
+          "rating": 1,
+          "comment": "Cluster suddenly down. Restart impossible",
+          "requestId": "78923d62-f4da-4565-a852-350d591a3171",
+          "requestIdShort": "78923d62"
+        },
+        {
+          "date": "2024-01-04",
+          "rating": 2,
+          "comment": "Documentation needs updating, as it wildly differs from the actual demo environment. I was not able to get this to work.",
+          "requestId": "19d36294-d978-4f57-b967-3c23c709a145",
+          "requestIdShort": "19d36294"
+        },
+        {
+          "date": "2024-01-06",
+          "rating": 1,
+          "comment": "Cluster did not start back up after stopping it",
+          "requestId": "9262c227-6e0a-4bfa-a85e-50b5d1fb97be",
+          "requestIdShort": "9262c227"
+        },
+        {
+          "date": "2024-01-08",
+          "rating": 1,
+          "comment": "The demo fails.",
+          "requestId": "037e22ab-f0e0-4367-9739-db124815b327",
+          "requestIdShort": "037e22ab"
+        },
+        {
+          "date": "2024-01-08",
+          "rating": 1,
+          "comment": "- no resource group",
+          "requestId": "06facca7-8289-41d1-98e7-b13cf2af0a19",
+          "requestIdShort": "06facca7"
+        },
+        {
+          "date": "2024-01-08",
+          "rating": 1,
+          "comment": "Provision failed",
+          "requestId": "41188b3d-3e81-4d29-938f-de94666276dd",
+          "requestIdShort": "41188b3d"
+        },
+        {
+          "date": "2024-01-09",
+          "rating": 1,
+          "comment": "The Lab access URL \"says No workshop Available\"",
+          "requestId": "efa14d33-37ab-4f40-8770-5214963b7ab0",
+          "requestIdShort": "efa14d33"
+        }
+      ],
+      "keywords": {
+        "Provisioning": 125,
+        "Failures": 168,
+        "Errors": 175,
+        "Version": 111,
+        "Outdated": 25
+      },
+      "totalIncidents": 841,
+      "activeIncidents": 76,
       "incidentsByStatus": {
-        "Under maintenance": 695,
+        "Under maintenance": 698,
         "Major outage": 107,
         "Degraded performance": 31,
         "Partial outage": 5
@@ -38,105 +109,105 @@
         "Stakeholder Acceptance": 1,
         "To Do": 1,
         "Backlog": 1
-      },
-      "recentLowRatings": [
-        {
-          "date": "2026-05-27",
-          "rating": 1,
-          "comment": "Playbook did not fit to lab",
-          "requestId": "4498c521-3f19-45d4-b47b-bf9354305aba",
-          "requestIdShort": "4498c521"
-        },
-        {
-          "date": "2026-05-26",
-          "rating": 2,
-          "comment": "the lab did not provision even when I tried to manual create the cluster twice, there should also be a bastion VM available with this lab",
-          "requestId": "b22786d1-d6c4-4931-b2d1-44093c262b66",
-          "requestIdShort": "b22786d1"
-        },
-        {
-          "date": "2026-05-26",
-          "rating": 1,
-          "comment": "Mettermost incorrect username",
-          "requestId": "1cdaf1c3-1871-469c-a70e-6b8ec8ba5bcf",
-          "requestIdShort": "1cdaf1c3"
-        },
-        {
-          "date": "2026-05-24",
-          "rating": 1,
-          "comment": "No comment provided",
-          "requestId": "53cb0e7d-38ea-471f-ab14-909ca497b48c",
-          "requestIdShort": "53cb0e7d"
-        },
-        {
-          "date": "2026-05-22",
-          "rating": 1,
-          "comment": "Useless demo. Only value is possibility show dashboard. No chances to start any model from catalog.",
-          "requestId": "6f8f83f0-4c8d-43ee-a993-79d0d1e7d273",
-          "requestIdShort": "6f8f83f0"
-        },
-        {
-          "date": "2026-05-22",
-          "rating": 1,
-          "comment": "version is too old and upgrading it is an effing nightmare",
-          "requestId": "fd445650-088b-4e44-9c35-70adbf534454",
-          "requestIdShort": "fd445650"
-        },
-        {
-          "date": "2026-05-21",
-          "rating": 2,
-          "comment": "Didn't receive any email that it started, or when it finished provisioning. First time I tried it failed.",
-          "requestId": "910a6dea-b522-40dd-a42b-ca51e8425dba",
-          "requestIdShort": "910a6dea"
-        },
-        {
-          "date": "2026-05-21",
-          "rating": 1,
-          "comment": "Na",
-          "requestId": "58b98110-ddf4-4bd0-b72d-92f058dde905",
-          "requestIdShort": "58b98110"
-        },
-        {
-          "date": "2026-05-20",
-          "rating": 1,
-          "comment": "Couldn't log into the cluster via the console",
-          "requestId": "32bfd4e5-1515-4d37-821a-99349a7278eb",
-          "requestIdShort": "32bfd4e5"
-        },
-        {
-          "date": "2026-05-19",
-          "rating": 1,
-          "comment": "not working",
-          "requestId": "0460acf5-bc63-4e60-9f93-615e7cda5f2c",
-          "requestIdShort": "0460acf5"
-        }
-      ],
-      "keywords": {
-        "Provisioning": 124,
-        "Failures": 168,
-        "Errors": 175,
-        "Version": 111,
-        "Outdated": 25
       }
     },
     "30d": {
-      "totalRatings": 65,
-      "avgRating": 2.92,
-      "positivePercentage": 44.6,
-      "negativePercentage": 44.6,
+      "totalRatings": 1745,
+      "avgRating": 4.7,
+      "positivePercentage": 93.5,
+      "negativePercentage": 3.2,
       "ratingDistribution": {
-        "5 Stars": 18,
-        "4 Stars": 11,
-        "3 Stars": 7,
-        "2 Stars": 6,
-        "1 Star": 23
+        "5 Stars": 1430,
+        "4 Stars": 202,
+        "3 Stars": 57,
+        "2 Stars": 17,
+        "1 Star": 39
+      },
+      "recentLowRatings": [
+        {
+          "date": "2026-05-02",
+          "rating": 2,
+          "comment": "good",
+          "requestId": "99a01ba4-a3ab-4059-825f-aa87c2fc1c32",
+          "requestIdShort": "99a01ba4"
+        },
+        {
+          "date": "2026-05-02",
+          "rating": 2,
+          "comment": "No comment provided",
+          "requestId": "3772136b-b440-413c-b157-062755f0938c",
+          "requestIdShort": "3772136b"
+        },
+        {
+          "date": "2026-05-02",
+          "rating": 2,
+          "comment": "No comment provided",
+          "requestId": "057ebcde-02cb-4f19-afd9-0ff89fc9a092",
+          "requestIdShort": "057ebcde"
+        },
+        {
+          "date": "2026-05-03",
+          "rating": 1,
+          "comment": "Console Openshift URL was not opening due to error is handshake",
+          "requestId": "a000d37d-acb6-4329-a9a9-c1a0f4158982",
+          "requestIdShort": "a000d37d"
+        },
+        {
+          "date": "2026-05-04",
+          "rating": 1,
+          "comment": "No comment provided",
+          "requestId": "070598a9-7b0b-4367-9768-768e10fb8e38",
+          "requestIdShort": "070598a9"
+        },
+        {
+          "date": "2026-05-04",
+          "rating": 1,
+          "comment": "It's impossible to access the demo.",
+          "requestId": "ecdd1460-62b7-4a2f-86e2-7672dc060981",
+          "requestIdShort": "ecdd1460"
+        },
+        {
+          "date": "2026-05-04",
+          "rating": 1,
+          "comment": "It's impossible to access the demo.",
+          "requestId": "c6b976bc-7ccd-4459-8adb-60f6e677c0d3",
+          "requestIdShort": "c6b976bc"
+        },
+        {
+          "date": "2026-05-04",
+          "rating": 1,
+          "comment": "On the marketplace, the account is already linked to another Red Hat account. I was not able to use.",
+          "requestId": "cb2fae61-2e29-4062-9705-fffe13faf9b5",
+          "requestIdShort": "cb2fae61"
+        },
+        {
+          "date": "2026-05-04",
+          "rating": 1,
+          "comment": "No comment provided",
+          "requestId": "3a0f6931-c0ef-4ec4-a2e7-3de7d120f06e",
+          "requestIdShort": "3a0f6931"
+        },
+        {
+          "date": "2026-05-05",
+          "rating": 1,
+          "comment": "Cluster unstable, console and oauth didn't start.",
+          "requestId": "2c4f97aa-409c-47b1-b9dd-80cdfb8b08ef",
+          "requestIdShort": "2c4f97aa"
+        }
+      ],
+      "keywords": {
+        "Provisioning": 5,
+        "Failures": 3,
+        "Errors": 2,
+        "Version": 2,
+        "Outdated": 0
       },
       "totalIncidents": 247,
-      "activeIncidents": 10,
+      "activeIncidents": 8,
       "incidentsByStatus": {
         "Under maintenance": 239,
-        "Degraded performance": 4,
-        "Major outage": 4
+        "Major outage": 4,
+        "Degraded performance": 4
       },
       "totalRequests": 100,
       "requestsByStatus": {
@@ -146,103 +217,103 @@
         "Stakeholder Acceptance": 1,
         "To Do": 1,
         "Backlog": 1
-      },
-      "recentLowRatings": [
-        {
-          "date": "2026-05-27",
-          "rating": 1,
-          "comment": "Playbook did not fit to lab",
-          "requestId": "4498c521-3f19-45d4-b47b-bf9354305aba",
-          "requestIdShort": "4498c521"
-        },
-        {
-          "date": "2026-05-26",
-          "rating": 2,
-          "comment": "the lab did not provision even when I tried to manual create the cluster twice, there should also be a bastion VM available with this lab",
-          "requestId": "b22786d1-d6c4-4931-b2d1-44093c262b66",
-          "requestIdShort": "b22786d1"
-        },
-        {
-          "date": "2026-05-26",
-          "rating": 1,
-          "comment": "Mettermost incorrect username",
-          "requestId": "1cdaf1c3-1871-469c-a70e-6b8ec8ba5bcf",
-          "requestIdShort": "1cdaf1c3"
-        },
-        {
-          "date": "2026-05-24",
-          "rating": 1,
-          "comment": "No comment provided",
-          "requestId": "53cb0e7d-38ea-471f-ab14-909ca497b48c",
-          "requestIdShort": "53cb0e7d"
-        },
-        {
-          "date": "2026-05-22",
-          "rating": 1,
-          "comment": "Useless demo. Only value is possibility show dashboard. No chances to start any model from catalog.",
-          "requestId": "6f8f83f0-4c8d-43ee-a993-79d0d1e7d273",
-          "requestIdShort": "6f8f83f0"
-        },
-        {
-          "date": "2026-05-22",
-          "rating": 1,
-          "comment": "version is too old and upgrading it is an effing nightmare",
-          "requestId": "fd445650-088b-4e44-9c35-70adbf534454",
-          "requestIdShort": "fd445650"
-        },
-        {
-          "date": "2026-05-21",
-          "rating": 2,
-          "comment": "Didn't receive any email that it started, or when it finished provisioning. First time I tried it failed.",
-          "requestId": "910a6dea-b522-40dd-a42b-ca51e8425dba",
-          "requestIdShort": "910a6dea"
-        },
-        {
-          "date": "2026-05-21",
-          "rating": 1,
-          "comment": "Na",
-          "requestId": "58b98110-ddf4-4bd0-b72d-92f058dde905",
-          "requestIdShort": "58b98110"
-        },
-        {
-          "date": "2026-05-20",
-          "rating": 1,
-          "comment": "Couldn't log into the cluster via the console",
-          "requestId": "32bfd4e5-1515-4d37-821a-99349a7278eb",
-          "requestIdShort": "32bfd4e5"
-        },
-        {
-          "date": "2026-05-19",
-          "rating": 1,
-          "comment": "not working",
-          "requestId": "0460acf5-bc63-4e60-9f93-615e7cda5f2c",
-          "requestIdShort": "0460acf5"
-        }
-      ],
-      "keywords": {
-        "Provisioning": 4,
-        "Failures": 3,
-        "Errors": 3,
-        "Version": 2,
-        "Outdated": 0
       }
     },
     "90d": {
-      "totalRatings": 219,
-      "avgRating": 3.14,
-      "positivePercentage": 48.4,
-      "negativePercentage": 37.4,
+      "totalRatings": 5035,
+      "avgRating": 4.66,
+      "positivePercentage": 92.1,
+      "negativePercentage": 3.5,
       "ratingDistribution": {
-        "5 Stars": 69,
-        "4 Stars": 37,
-        "3 Stars": 31,
-        "2 Stars": 20,
-        "1 Star": 62
+        "5 Stars": 4036,
+        "4 Stars": 600,
+        "3 Stars": 224,
+        "2 Stars": 53,
+        "1 Star": 122
       },
-      "totalIncidents": 314,
-      "activeIncidents": 11,
+      "recentLowRatings": [
+        {
+          "date": "2026-03-03",
+          "rating": 1,
+          "comment": "Cannot access the cluster",
+          "requestId": "e79d4ff7-1f76-4d68-afdc-aa4a2d055f3d",
+          "requestIdShort": "e79d4ff7"
+        },
+        {
+          "date": "2026-03-03",
+          "rating": 1,
+          "comment": "No comment provided",
+          "requestId": "876321bc-b5e9-4c66-998a-3b4aae7077b1",
+          "requestIdShort": "876321bc"
+        },
+        {
+          "date": "2026-03-04",
+          "rating": 1,
+          "comment": "No comment provided",
+          "requestId": "6a4b4f93-2c4f-437d-a0c6-61bba1b5f2a1",
+          "requestIdShort": "6a4b4f93"
+        },
+        {
+          "date": "2026-03-05",
+          "rating": 1,
+          "comment": "No comment provided",
+          "requestId": "19773c7c-7af4-4170-815b-4372fe51ab40",
+          "requestIdShort": "19773c7c"
+        },
+        {
+          "date": "2026-03-05",
+          "rating": 1,
+          "comment": "Could not edit the default org",
+          "requestId": "940793f7-dd1e-4d01-9eb1-cc8883b984ca",
+          "requestIdShort": "940793f7"
+        },
+        {
+          "date": "2026-03-05",
+          "rating": 1,
+          "comment": "cant edit the Default org",
+          "requestId": "f7bbc341-0583-4689-80a5-21b5c4bb25a5",
+          "requestIdShort": "f7bbc341"
+        },
+        {
+          "date": "2026-03-05",
+          "rating": 1,
+          "comment": "No comment provided",
+          "requestId": "aa28eea5-ffdc-4b6a-a5b5-a36e90f1f7b2",
+          "requestIdShort": "aa28eea5"
+        },
+        {
+          "date": "2026-03-06",
+          "rating": 1,
+          "comment": "No comment provided",
+          "requestId": "a51ba0cc-874e-4d01-9b17-a84a3c7f0eca",
+          "requestIdShort": "a51ba0cc"
+        },
+        {
+          "date": "2026-03-06",
+          "rating": 2,
+          "comment": "In Network Managment section. There are configuration missing in NNCP br1. Is not selected IPV4 configuration and DHCP so machines can'obtain IPV4 when the external interface is attached",
+          "requestId": "e5819ea7-66b5-4ab5-87d1-d34f49277bfa",
+          "requestIdShort": "e5819ea7"
+        },
+        {
+          "date": "2026-03-07",
+          "rating": 2,
+          "comment": "Even though all the operators were provisioned, the RAG application deployment failed. Captured the failures.",
+          "requestId": "ec291dd1-218d-4f90-ab2a-8a1dd0939f50",
+          "requestIdShort": "ec291dd1"
+        }
+      ],
+      "keywords": {
+        "Provisioning": 10,
+        "Failures": 16,
+        "Errors": 6,
+        "Version": 7,
+        "Outdated": 0
+      },
+      "totalIncidents": 315,
+      "activeIncidents": 12,
       "incidentsByStatus": {
-        "Under maintenance": 301,
+        "Under maintenance": 302,
         "Degraded performance": 8,
         "Major outage": 5
       },
@@ -254,104 +325,104 @@
         "Stakeholder Acceptance": 1,
         "To Do": 1,
         "Backlog": 1
-      },
-      "recentLowRatings": [
-        {
-          "date": "2026-05-27",
-          "rating": 1,
-          "comment": "Playbook did not fit to lab",
-          "requestId": "4498c521-3f19-45d4-b47b-bf9354305aba",
-          "requestIdShort": "4498c521"
-        },
-        {
-          "date": "2026-05-26",
-          "rating": 2,
-          "comment": "the lab did not provision even when I tried to manual create the cluster twice, there should also be a bastion VM available with this lab",
-          "requestId": "b22786d1-d6c4-4931-b2d1-44093c262b66",
-          "requestIdShort": "b22786d1"
-        },
-        {
-          "date": "2026-05-26",
-          "rating": 1,
-          "comment": "Mettermost incorrect username",
-          "requestId": "1cdaf1c3-1871-469c-a70e-6b8ec8ba5bcf",
-          "requestIdShort": "1cdaf1c3"
-        },
-        {
-          "date": "2026-05-24",
-          "rating": 1,
-          "comment": "No comment provided",
-          "requestId": "53cb0e7d-38ea-471f-ab14-909ca497b48c",
-          "requestIdShort": "53cb0e7d"
-        },
-        {
-          "date": "2026-05-22",
-          "rating": 1,
-          "comment": "Useless demo. Only value is possibility show dashboard. No chances to start any model from catalog.",
-          "requestId": "6f8f83f0-4c8d-43ee-a993-79d0d1e7d273",
-          "requestIdShort": "6f8f83f0"
-        },
-        {
-          "date": "2026-05-22",
-          "rating": 1,
-          "comment": "version is too old and upgrading it is an effing nightmare",
-          "requestId": "fd445650-088b-4e44-9c35-70adbf534454",
-          "requestIdShort": "fd445650"
-        },
-        {
-          "date": "2026-05-21",
-          "rating": 2,
-          "comment": "Didn't receive any email that it started, or when it finished provisioning. First time I tried it failed.",
-          "requestId": "910a6dea-b522-40dd-a42b-ca51e8425dba",
-          "requestIdShort": "910a6dea"
-        },
-        {
-          "date": "2026-05-21",
-          "rating": 1,
-          "comment": "Na",
-          "requestId": "58b98110-ddf4-4bd0-b72d-92f058dde905",
-          "requestIdShort": "58b98110"
-        },
-        {
-          "date": "2026-05-20",
-          "rating": 1,
-          "comment": "Couldn't log into the cluster via the console",
-          "requestId": "32bfd4e5-1515-4d37-821a-99349a7278eb",
-          "requestIdShort": "32bfd4e5"
-        },
-        {
-          "date": "2026-05-19",
-          "rating": 1,
-          "comment": "not working",
-          "requestId": "0460acf5-bc63-4e60-9f93-615e7cda5f2c",
-          "requestIdShort": "0460acf5"
-        }
-      ],
-      "keywords": {
-        "Provisioning": 10,
-        "Failures": 16,
-        "Errors": 7,
-        "Version": 7,
-        "Outdated": 0
       }
     },
     "6m": {
-      "totalRatings": 378,
-      "avgRating": 3.31,
-      "positivePercentage": 51.3,
-      "negativePercentage": 31.7,
+      "totalRatings": 8917,
+      "avgRating": 4.68,
+      "positivePercentage": 92.4,
+      "negativePercentage": 2.9,
       "ratingDistribution": {
-        "5 Stars": 135,
-        "4 Stars": 59,
-        "3 Stars": 64,
-        "2 Stars": 27,
-        "1 Star": 93
+        "5 Stars": 7207,
+        "4 Stars": 1030,
+        "3 Stars": 419,
+        "2 Stars": 89,
+        "1 Star": 172
       },
-      "totalIncidents": 368,
-      "activeIncidents": 17,
+      "recentLowRatings": [
+        {
+          "date": "2025-12-04",
+          "rating": 1,
+          "comment": "Test via mobile failed",
+          "requestId": "56ce7399-8823-460f-99da-b7e20ab3c5e2",
+          "requestIdShort": "56ce7399"
+        },
+        {
+          "date": "2025-12-04",
+          "rating": 2,
+          "comment": "No comment provided",
+          "requestId": "36690b7c-86ca-4ce4-beb5-cb5694485fec",
+          "requestIdShort": "36690b7c"
+        },
+        {
+          "date": "2025-12-05",
+          "rating": 2,
+          "comment": "once stopped it did not restart correctly and consoles weren't avaiable anymore. it would be good to have access to the full provisioning  and start logs when assets are still in preview",
+          "requestId": "b88b6ddb-9c93-46e4-97af-f04079abe802",
+          "requestIdShort": "b88b6ddb"
+        },
+        {
+          "date": "2025-12-05",
+          "rating": 2,
+          "comment": "No comment provided",
+          "requestId": "2958e82d-5779-4499-97e0-73d8da7bb97b",
+          "requestIdShort": "2958e82d"
+        },
+        {
+          "date": "2025-12-08",
+          "rating": 2,
+          "comment": "No comment provided",
+          "requestId": "c93ad704-fec4-412b-bd16-18826280a4f6",
+          "requestIdShort": "c93ad704"
+        },
+        {
+          "date": "2025-12-09",
+          "rating": 1,
+          "comment": "Lots of stuff broken",
+          "requestId": "472217a7-b325-43ab-8a79-7bf2d0faff23",
+          "requestIdShort": "472217a7"
+        },
+        {
+          "date": "2025-12-11",
+          "rating": 1,
+          "comment": "No comment provided",
+          "requestId": "c38c1aff-0aad-4dac-b6f3-740afe5e9d03",
+          "requestIdShort": "c38c1aff"
+        },
+        {
+          "date": "2025-12-12",
+          "rating": 2,
+          "comment": "Customer disengaged, the prep was used to do a recording that we are pretty sure be needed now.  I saw no \"supporting materials\" - however the information given was good enough for me to \"figure it out\" on my own. ",
+          "requestId": "91f4f719-b455-4123-9b4d-22fd573b4805",
+          "requestIdShort": "91f4f719"
+        },
+        {
+          "date": "2025-12-15",
+          "rating": 1,
+          "comment": "Lots of problems with this lab. ",
+          "requestId": "1509edbc-923e-4dd7-bcac-edb13c8c1c9d",
+          "requestIdShort": "1509edbc"
+        },
+        {
+          "date": "2025-12-15",
+          "rating": 1,
+          "comment": "This setup is failing again, and again with\nfatal: [edpm-compute-1]: FAILED! => {\"ansible_facts\": {\"pkg_mgr\": \"dnf\"}, \"attempts\": 5, \"changed\": false, \"msg\": \"Failed to download metadata for repo 'rhceph-7-tools-for-rhel-9-x86_64-rpms': Cannot download repomd.xml: Cannot download repodata/repomd.xml: All mirrors were tried\", \"rc\": 1, \"results\": []}\n",
+          "requestId": "da1f7253-11f4-439a-be9d-f1d5c49cb78c",
+          "requestIdShort": "da1f7253"
+        }
+      ],
+      "keywords": {
+        "Provisioning": 18,
+        "Failures": 25,
+        "Errors": 13,
+        "Version": 15,
+        "Outdated": 3
+      },
+      "totalIncidents": 369,
+      "activeIncidents": 18,
       "incidentsByStatus": {
-        "Under maintenance": 353,
-        "Degraded performance": 9,
+        "Under maintenance": 355,
+        "Degraded performance": 8,
         "Major outage": 6
       },
       "totalRequests": 100,
@@ -362,96 +433,75 @@
         "Stakeholder Acceptance": 1,
         "To Do": 1,
         "Backlog": 1
-      },
-      "recentLowRatings": [
-        {
-          "date": "2026-05-27",
-          "rating": 1,
-          "comment": "Playbook did not fit to lab",
-          "requestId": "4498c521-3f19-45d4-b47b-bf9354305aba",
-          "requestIdShort": "4498c521"
-        },
-        {
-          "date": "2026-05-26",
-          "rating": 2,
-          "comment": "the lab did not provision even when I tried to manual create the cluster twice, there should also be a bastion VM available with this lab",
-          "requestId": "b22786d1-d6c4-4931-b2d1-44093c262b66",
-          "requestIdShort": "b22786d1"
-        },
-        {
-          "date": "2026-05-26",
-          "rating": 1,
-          "comment": "Mettermost incorrect username",
-          "requestId": "1cdaf1c3-1871-469c-a70e-6b8ec8ba5bcf",
-          "requestIdShort": "1cdaf1c3"
-        },
-        {
-          "date": "2026-05-24",
-          "rating": 1,
-          "comment": "No comment provided",
-          "requestId": "53cb0e7d-38ea-471f-ab14-909ca497b48c",
-          "requestIdShort": "53cb0e7d"
-        },
-        {
-          "date": "2026-05-22",
-          "rating": 1,
-          "comment": "Useless demo. Only value is possibility show dashboard. No chances to start any model from catalog.",
-          "requestId": "6f8f83f0-4c8d-43ee-a993-79d0d1e7d273",
-          "requestIdShort": "6f8f83f0"
-        },
-        {
-          "date": "2026-05-22",
-          "rating": 1,
-          "comment": "version is too old and upgrading it is an effing nightmare",
-          "requestId": "fd445650-088b-4e44-9c35-70adbf534454",
-          "requestIdShort": "fd445650"
-        },
-        {
-          "date": "2026-05-21",
-          "rating": 2,
-          "comment": "Didn't receive any email that it started, or when it finished provisioning. First time I tried it failed.",
-          "requestId": "910a6dea-b522-40dd-a42b-ca51e8425dba",
-          "requestIdShort": "910a6dea"
-        },
-        {
-          "date": "2026-05-21",
-          "rating": 1,
-          "comment": "Na",
-          "requestId": "58b98110-ddf4-4bd0-b72d-92f058dde905",
-          "requestIdShort": "58b98110"
-        },
-        {
-          "date": "2026-05-20",
-          "rating": 1,
-          "comment": "Couldn't log into the cluster via the console",
-          "requestId": "32bfd4e5-1515-4d37-821a-99349a7278eb",
-          "requestIdShort": "32bfd4e5"
-        },
-        {
-          "date": "2026-05-19",
-          "rating": 1,
-          "comment": "not working",
-          "requestId": "0460acf5-bc63-4e60-9f93-615e7cda5f2c",
-          "requestIdShort": "0460acf5"
-        }
-      ],
-      "keywords": {
-        "Provisioning": 17,
-        "Failures": 26,
-        "Errors": 13,
-        "Version": 15,
-        "Outdated": 3
       }
     }
   },
   "trends": {
-    "weekOverWeek": {
-      "currentWeekAvg": 2.93,
-      "previousWeekAvg": 2.79,
-      "change": 5.2,
-      "direction": "improving",
-      "currentWeekCount": 15,
-      "previousWeekCount": 19
+    "week": {
+      "current": {
+        "1": 1.8,
+        "2": 1.5,
+        "3": 1.5,
+        "4": 13.8,
+        "5": 81.3
+      },
+      "previous": {
+        "1": 3.8,
+        "2": 0.5,
+        "3": 3.2,
+        "4": 11.0,
+        "5": 81.5
+      },
+      "currentAvg": 4.71,
+      "previousAvg": 4.66,
+      "change": 1.1,
+      "direction": "stable",
+      "currentCount": 326,
+      "previousCount": 372
+    },
+    "month": {
+      "current": {
+        "1": 2.2,
+        "2": 1.0,
+        "3": 3.2,
+        "4": 11.5,
+        "5": 82.1
+      },
+      "previous": {
+        "1": 2.3,
+        "2": 0.9,
+        "3": 5.7,
+        "4": 11.1,
+        "5": 80.0
+      },
+      "currentAvg": 4.7,
+      "previousAvg": 4.66,
+      "change": 1.0,
+      "direction": "stable",
+      "currentCount": 1717,
+      "previousCount": 1411
+    },
+    "year": {
+      "current": {
+        "1": 1.9,
+        "2": 1.0,
+        "3": 4.7,
+        "4": 11.5,
+        "5": 80.8
+      },
+      "previous": {
+        "1": 2.7,
+        "2": 1.3,
+        "3": 4.3,
+        "4": 9.5,
+        "5": 82.3
+      },
+      "currentAvg": 4.68,
+      "previousAvg": 4.67,
+      "change": 0.2,
+      "direction": "stable",
+      "currentCount": 8889,
+      "previousCount": 4964
     }
   }
 }

@@ -1,6 +1,7 @@
 .app {
   min-height: 100vh;
   background: #fafafa;
+  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .loading-container,
@@ -12,6 +13,7 @@
   min-height: 100vh;
   padding: 2rem;
   background: #ffffff;
+  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .loading-spinner {

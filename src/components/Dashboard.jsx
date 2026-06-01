@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js'
-import { Bar } from 'react-chartjs-2'
+import { useState, useEffect, useMemo } from 'react'
+import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, Tooltip as ChartTooltip, Legend } from 'chart.js'
+import { Bar, Line } from 'react-chartjs-2'
 import { format, parseISO } from 'date-fns'
 import './Dashboard.css'
 
 // Register ChartJS components
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
+ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, ChartTooltip, Legend)
 
 // Professional color palette
 const COLORS = {
@@ -27,18 +27,41 @@ const COLORS = {
   }
 }
 
-const Dashboard = ({ analysis }) => {
+const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
   const [timeRange, setTimeRange] = useState('all')
   const [view, setView] = useState('overview')
+  const [trendPeriod, setTrendPeriod] = useState('week')
   const [tooltip, setTooltip] = useState({ visible: false, text: '', x: 0, y: 0 })
+  const [theme, setTheme] = useState('dark')
+  const [sortColumn, setSortColumn] = useState('score') // 'score' or 'rating'
+  const [sortDirection, setSortDirection] = useState('desc') // 'asc' or 'desc'
+  const [currentPage, setCurrentPage] = useState(1)
+  const itemsPerPage = 20
+
+  // Reset to page 1 when time range or view changes
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [timeRange, view])
+
+  // Reset to page 1 if current page exceeds total pages (for AI Insights pagination)
+  useEffect(() => {
+    if (view === 'ai-insights' && aiInsights) {
+      const results = aiInsights.results || []
+      const actionableCount = results.filter(r => r.quality_score > 50).length
+      const totalPages = Math.ceil(actionableCount / itemsPerPage)
+      if (currentPage > totalPages && totalPages > 0) {
+        setCurrentPage(1)
+      }
+    }
+  }, [aiInsights, currentPage, view, itemsPerPage])
 
   if (!analysis) return null
 
   // Get pre-computed metrics for selected time range
   const metrics = analysis.metrics[timeRange]
 
-  // Tooltip helper component
-  const Tooltip = ({ term, definition }) => {
+  // Info tooltip helper component
+  const InfoTooltip = ({ term, definition }) => {
     const handleMouseEnter = (e) => {
       const rect = e.target.getBoundingClientRect()
       const tooltipWidth = 300 // max-width from CSS
@@ -88,36 +111,42 @@ const Dashboard = ({ analysis }) => {
     )
   }
 
-  // Chart data with professional colors
-  const ratingBarData = {
-    labels: Object.keys(metrics.ratingDistribution),
+  // Memoize chart data to prevent rebuilding on every render
+  const ratingBarData = useMemo(() => ({
+    labels: Object.keys(metrics.ratingDistribution).reverse(),
     datasets: [{
       label: 'Ratings',
-      data: Object.values(metrics.ratingDistribution),
-      backgroundColor: [
-        '#2e7d32',  // 5 stars - green
-        '#66bb6a',  // 4 stars - light green
-        '#9e9e9e',  // 3 stars - grey
-        '#ef5350',  // 2 stars - light red
+      data: Object.values(metrics.ratingDistribution).reverse(),
+      backgroundColor: theme === 'light' ? [
         '#c62828',  // 1 star - red
+        '#ef5350',  // 2 stars - light red
+        '#9e9e9e',  // 3 stars - grey
+        '#66bb6a',  // 4 stars - light green
+        '#2e7d32',  // 5 stars - green
+      ] : [
+        '#ef5350',  // 1 star - lighter red for dark mode
+        '#ff8a80',  // 2 stars - lighter
+        '#bdbdbd',  // 3 stars - lighter grey
+        '#81c784',  // 4 stars - lighter green
+        '#66bb6a',  // 5 stars - lighter green
       ],
       borderRadius: 4
     }]
-  }
+  }), [metrics.ratingDistribution, theme])
 
-  const topIssuesData = {
+  const topIssuesData = useMemo(() => ({
     labels: Object.keys(metrics.keywords),
     datasets: [{
       label: 'Mentions',
       data: Object.values(metrics.keywords),
-      backgroundColor: COLORS.error,
+      backgroundColor: COLORS.primary,
       borderRadius: 4
     }]
-  }
+  }), [metrics.keywords])
 
   const getTrendInfo = () => {
-    if (!analysis.trends?.weekOverWeek) return null
-    const trend = analysis.trends.weekOverWeek
+    if (!analysis.trends?.week) return null
+    const trend = analysis.trends.week
 
     if (trend.direction === 'improving') {
       return { icon: '↗', color: COLORS.success, label: 'Improving' }
@@ -131,7 +160,82 @@ const Dashboard = ({ analysis }) => {
 
   const trendInfo = getTrendInfo()
 
-  const chartOptions = {
+  // Trend line chart data
+  const getTrendChartData = () => {
+    if (!analysis.trends || !analysis.trends[trendPeriod]) return null
+
+    const trendData = analysis.trends[trendPeriod]
+    const labels = ['1', '2', '3', '4', '5']
+
+    const periodLabels = {
+      week: { current: 'Last 7 Days', previous: 'Previous 7 Days' },
+      month: { current: 'Last 30 Days', previous: 'Previous 30 Days' },
+      year: { current: 'Last 6 Months', previous: 'Previous 6 Months' }
+    }
+
+    // Get average ratings for current and previous periods
+    const currentAvg = trendData.currentAvg || 0
+    const previousAvg = trendData.previousAvg || 0
+
+    // Calculate max percentage for y-positioning of markers
+    const allPercentages = labels.flatMap(star => [
+      trendData.previous[star],
+      trendData.current[star]
+    ])
+    const maxPct = Math.max(...allPercentages)
+    const markerY = maxPct * 0.9 // Same height for both markers
+
+    return {
+      labels: [1, 2, 3, 4, 5],
+      datasets: [
+        {
+          label: periodLabels[trendPeriod].previous,
+          data: labels.map((star, idx) => ({ x: idx + 1, y: trendData.previous[star] })),
+          borderColor: COLORS.grey[400],
+          backgroundColor: COLORS.grey[400],
+          tension: 0.3,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        },
+        {
+          label: periodLabels[trendPeriod].current,
+          data: labels.map((star, idx) => ({ x: idx + 1, y: trendData.current[star] })),
+          borderColor: COLORS.primary,
+          backgroundColor: COLORS.primary,
+          tension: 0.3,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        },
+        {
+          label: 'Previous Avg',
+          data: [{ x: previousAvg, y: markerY }],
+          type: 'scatter',
+          borderColor: COLORS.grey[600],
+          backgroundColor: COLORS.grey[600],
+          pointRadius: 6,
+          pointStyle: 'triangle',
+          showLine: false,
+          pointBorderWidth: 1.5,
+          avgValue: previousAvg
+        },
+        {
+          label: 'Current Avg',
+          data: [{ x: currentAvg, y: markerY }],
+          type: 'scatter',
+          borderColor: COLORS.success,
+          backgroundColor: COLORS.success,
+          pointRadius: 6,
+          pointStyle: 'triangle',
+          showLine: false,
+          pointBorderWidth: 1.5,
+          avgValue: currentAvg
+        }
+      ]
+    }
+  }
+
+  // Memoize chart options to prevent rebuilding on every render
+  const chartOptions = useMemo(() => ({
     responsive: true,
     maintainAspectRatio: true,
     plugins: {
@@ -139,21 +243,23 @@ const Dashboard = ({ analysis }) => {
         position: 'bottom',
         labels: {
           padding: 15,
-          font: { size: 11, family: "'Inter', sans-serif" },
-          color: COLORS.grey[700]
+          font: { size: 11, family: "Open Sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" },
+          color: theme === 'light' ? COLORS.grey[700] : '#c9d1d9'
         }
       },
       tooltip: {
-        backgroundColor: COLORS.grey[900],
+        backgroundColor: theme === 'light' ? COLORS.grey[900] : '#1a2332',
         titleColor: '#fff',
         bodyColor: '#fff',
         padding: 12,
-        cornerRadius: 4
+        cornerRadius: 4,
+        borderColor: theme === 'light' ? 'transparent' : '#3d4f66',
+        borderWidth: theme === 'light' ? 0 : 1
       }
     }
-  }
+  }), [theme])
 
-  const barOptions = {
+  const barOptions = useMemo(() => ({
     ...chartOptions,
     plugins: {
       ...chartOptions.plugins,
@@ -163,12 +269,18 @@ const Dashboard = ({ analysis }) => {
       y: {
         beginAtZero: true,
         grid: {
-          color: COLORS.grey[200],
+          color: theme === 'light' ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)',
           drawBorder: false
         },
         ticks: {
-          color: COLORS.grey[600],
-          font: { size: 11 }
+          color: theme === 'light' ? COLORS.grey[600] : '#e8eef5',
+          font: { size: 11, family: "'Open Sans', sans-serif" }
+        },
+        title: {
+          display: true,
+          text: 'Count',
+          color: theme === 'light' ? COLORS.grey[700] : '#e8eef5',
+          font: { size: 12, weight: '600', family: "'Open Sans', sans-serif" }
         }
       },
       x: {
@@ -176,15 +288,369 @@ const Dashboard = ({ analysis }) => {
           display: false
         },
         ticks: {
-          color: COLORS.grey[600],
-          font: { size: 11 }
+          color: theme === 'light' ? COLORS.grey[600] : '#e8eef5',
+          font: { size: 11, family: "'Open Sans', sans-serif" }
         }
       }
     }
+  }), [chartOptions, theme])
+
+  // AI Insights calculations (moved outside render function to avoid hook issues)
+  const aiInsightsData = useMemo(() => {
+    if (!aiInsights || view !== 'ai-insights') return null
+
+    // Filter results by time range
+    const now = new Date()
+    let cutoffDate = null
+
+    if (timeRange === '30d') {
+      cutoffDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
+    } else if (timeRange === '90d') {
+      cutoffDate = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000)
+    } else if (timeRange === '6m') {
+      cutoffDate = new Date(now.getTime() - 180 * 24 * 60 * 60 * 1000)
+    }
+
+    const allResults = aiInsights.results || []
+
+    const results = cutoffDate
+      ? allResults.filter(r => {
+          if (!r.created_at) return true
+          const commentDate = new Date(r.created_at)
+          return commentDate >= cutoffDate
+        })
+      : allResults
+
+    const total = results.length
+    const status = aiInsights.status || 'unknown'
+
+    const qualityBreakdown = {
+      'Noise (0-25)': results.filter(r => r.quality_score <= 25).length,
+      'Low Value (26-50)': results.filter(r => r.quality_score > 25 && r.quality_score <= 50).length,
+      'Medium Value (51-75)': results.filter(r => r.quality_score > 50 && r.quality_score <= 75).length,
+      'High Value (76-100)': results.filter(r => r.quality_score > 75).length,
+    }
+
+    const issueCategories = {}
+    results.forEach(r => {
+      if (r.insights && r.insights.category) {
+        const cat = r.insights.category
+        issueCategories[cat] = (issueCategories[cat] || 0) + 1
+      }
+    })
+
+    let actionableComments = results.filter(r => r.quality_score > 50)
+    actionableComments.sort((a, b) => {
+      let compareValue = 0
+      if (sortColumn === 'score') {
+        compareValue = a.quality_score - b.quality_score
+      } else if (sortColumn === 'rating') {
+        compareValue = a.rating - b.rating
+      }
+      return sortDirection === 'asc' ? compareValue : -compareValue
+    })
+
+    return {
+      results,
+      total,
+      status,
+      allResults,
+      qualityBreakdown,
+      issueCategories,
+      actionableComments
+    }
+  }, [aiInsights, view, timeRange, sortColumn, sortDirection])
+
+  const renderAIInsights = () => {
+    if (!aiInsights) {
+      return (
+        <div className="section-card">
+          <h2>AI Insights</h2>
+          <p style={{ color: '#666' }}>AI analysis data not available.</p>
+        </div>
+      )
+    }
+
+    if (!aiInsightsData) return null
+
+    const { results, total, status, allResults, qualityBreakdown, issueCategories, actionableComments } = aiInsightsData
+
+    // Check if we have AI data but it's filtered out
+    if (total === 0 && allResults.length > 0) {
+      return (
+        <div className="ai-insights">
+          <h2>AI Insights</h2>
+          <div className="section-card">
+            <p style={{ color: theme === 'light' ? '#666' : '#9ca3af', textAlign: 'center', padding: '2rem' }}>
+              No comments in this time range. Try selecting "All Time" to see all analyzed comments.
+            </p>
+          </div>
+        </div>
+      )
+    }
+
+    const handleSort = (column) => {
+      if (sortColumn === column) {
+        // Toggle direction if clicking the same column
+        setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc')
+      } else {
+        // New column, default to descending
+        setSortColumn(column)
+        setSortDirection('desc')
+      }
+      // Reset to first page when sort changes
+      setCurrentPage(1)
+    }
+
+    const handleSortKeyPress = (e, column) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        handleSort(column)
+      }
+    }
+
+    // Pagination calculations
+    const totalPages = Math.ceil(actionableComments.length / itemsPerPage)
+    const startIndex = (currentPage - 1) * itemsPerPage
+    const endIndex = startIndex + itemsPerPage
+    const paginatedComments = actionableComments.slice(startIndex, endIndex)
+
+    const handlePageChange = (page) => {
+      setCurrentPage(page)
+      // Scroll to top of table
+      document.querySelector('.table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+
+    const handlePageKeyPress = (e, action) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        if (action === 'prev' && currentPage > 1) {
+          handlePageChange(currentPage - 1)
+        } else if (action === 'next' && currentPage < totalPages) {
+          handlePageChange(currentPage + 1)
+        } else if (typeof action === 'number') {
+          handlePageChange(action)
+        }
+      }
+    }
+
+    return (
+      <div className="ai-insights">
+        <h2>AI Insights</h2>
+
+        {/* Progress Banner */}
+        {status === 'in_progress' && (
+          <div className="alert-banner info">
+            <span className="spinner">⏳</span>
+            <div>
+              <strong>⚡ Analysis in progress:</strong> {total} of 2,348 comments analyzed ({(total/2348*100).toFixed(1)}%)
+              <br />
+              <small>This page updates automatically every 30 seconds. Keep this tab open to monitor progress.</small>
+            </div>
+          </div>
+        )}
+
+        {/* Quality Breakdown */}
+        <div className="section-card">
+          <h3>Comment Quality Distribution</h3>
+          <p className="section-text">
+            AI-scored quality of {total} analyzed comments (0-100 scale)
+          </p>
+          <div className="quality-grid">
+            {Object.entries(qualityBreakdown).map(([label, count]) => {
+              const pct = total > 0 ? (count / total * 100).toFixed(1) : 0
+              const colorMap = {
+                'Noise (0-25)': '#9e9e9e',
+                'Low Value (26-50)': '#ef5350',
+                'Medium Value (51-75)': '#ffa726',
+                'High Value (76-100)': '#66bb6a'
+              }
+              return (
+                <div key={label} className="quality-item" style={{ borderLeftColor: colorMap[label] }}>
+                  <div className="quality-label">{label}</div>
+                  <div className="quality-value">{count}</div>
+                  <div className="quality-pct">{pct}%</div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Issue Categories */}
+        {Object.keys(issueCategories).length > 0 && (
+          <div className="section-card">
+            <h3>Issue Categories</h3>
+            <p className="section-text">
+              Problems identified from {actionableComments.length} actionable comments
+            </p>
+            <div className="issue-categories">
+              {Object.entries(issueCategories)
+                .sort((a, b) => b[1] - a[1])
+                .map(([category, count]) => {
+                  const pct = actionableComments.length > 0 ? (count / actionableComments.length * 100).toFixed(1) : 0
+                  return (
+                    <div key={category} className="issue-category-item">
+                      <div className="issue-category-label">
+                        {category.charAt(0).toUpperCase() + category.slice(1)}
+                      </div>
+                      <div className="issue-category-bar" style={{ width: `${pct}%` }}></div>
+                      <div className="issue-category-count">{count} ({pct}%)</div>
+                    </div>
+                  )
+                })}
+            </div>
+          </div>
+        )}
+
+        {/* Actionable Feedback */}
+        <div className="section-card">
+          <h3>Actionable Feedback (Quality Score {'>'} 50)</h3>
+          <p className="section-text">
+            {actionableComments.length} valuable comments — Page {currentPage} of {totalPages}
+          </p>
+          <div className="table-container">
+            <table className="feedback-table">
+              <thead>
+                <tr>
+                  <th
+                    onClick={() => handleSort('score')}
+                    onKeyPress={(e) => handleSortKeyPress(e, 'score')}
+                    style={{ cursor: 'pointer', userSelect: 'none' }}
+                    title="Click to sort by score"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Sort by score ${sortColumn === 'score' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : ''}`}
+                  >
+                    Score {sortColumn === 'score' && (sortDirection === 'asc' ? '↑' : '↓')}
+                  </th>
+                  <th
+                    onClick={() => handleSort('rating')}
+                    onKeyPress={(e) => handleSortKeyPress(e, 'rating')}
+                    style={{ cursor: 'pointer', userSelect: 'none' }}
+                    title="Click to sort by rating"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Sort by rating ${sortColumn === 'rating' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : ''}`}
+                  >
+                    Rating {sortColumn === 'rating' && (sortDirection === 'asc' ? '↑' : '↓')}
+                  </th>
+                  <th>Category</th>
+                  <th>Comment</th>
+                  <th>Problem Identified</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedComments.map((item) => (
+                  <tr key={item.id}>
+                    <td>
+                      <span className={`quality-badge ${item.quality_score > 75 ? 'high' : 'medium'}`}>
+                        {item.quality_score}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`rating-badge ${item.rating <= 2 ? 'low' : ''}`}>
+                        {item.rating}/5
+                      </span>
+                    </td>
+                    <td className="table-cell-secondary">
+                      {item.insights?.category || '-'}
+                    </td>
+                    <td className="comment-cell">{item.comment}</td>
+                    <td className="table-cell-tertiary">
+                      {item.insights?.specific_problem || '-'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="pagination">
+              <button
+                onClick={() => handlePageChange(currentPage - 1)}
+                onKeyPress={(e) => handlePageKeyPress(e, 'prev')}
+                disabled={currentPage === 1}
+                className="pagination-button"
+                aria-label="Previous page"
+              >
+                Previous
+              </button>
+
+              <div className="pagination-pages">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => {
+                  // Show first, last, current, and 2 pages around current
+                  const showPage = page === 1 ||
+                                   page === totalPages ||
+                                   Math.abs(page - currentPage) <= 2
+
+                  if (!showPage) {
+                    // Show ellipsis
+                    if (page === currentPage - 3 || page === currentPage + 3) {
+                      return <span key={page} className="pagination-ellipsis">...</span>
+                    }
+                    return null
+                  }
+
+                  return (
+                    <button
+                      key={page}
+                      onClick={() => handlePageChange(page)}
+                      onKeyPress={(e) => handlePageKeyPress(e, page)}
+                      className={`pagination-page ${page === currentPage ? 'active' : ''}`}
+                      aria-label={`Page ${page}`}
+                      aria-current={page === currentPage ? 'page' : undefined}
+                    >
+                      {page}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <button
+                onClick={() => handlePageChange(currentPage + 1)}
+                onKeyPress={(e) => handlePageKeyPress(e, 'next')}
+                disabled={currentPage === totalPages}
+                className="pagination-button"
+                aria-label="Next page"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Token Usage */}
+        {aiInsights.token_usage && (
+          <div className="section-card">
+            <h3>Analysis Statistics</h3>
+            <div className="stats-grid">
+              <div>
+                <div className="stat-item-label">Comments Analyzed</div>
+                <div className="stat-item-value">{total}</div>
+              </div>
+              <div>
+                <div className="stat-item-label">Total Tokens</div>
+                <div className="stat-item-value">{aiInsights.token_usage.total_tokens.toLocaleString()}</div>
+              </div>
+              <div>
+                <div className="stat-item-label">Avg Tokens/Comment</div>
+                <div className="stat-item-value">{Math.round(aiInsights.token_usage.avg_tokens_per_comment)}</div>
+              </div>
+              <div>
+                <div className="stat-item-label">Processing Time</div>
+                <div className="stat-item-value">{(aiInsights.processing_time_minutes / 60).toFixed(1)}h</div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
-    <div className="dashboard">
+    <div className={`dashboard ${theme}-mode`}>
       {/* Custom Tooltip */}
       {tooltip.visible && (
         <div
@@ -224,7 +690,25 @@ const Dashboard = ({ analysis }) => {
           >
             <option value="overview">Overview</option>
             <option value="ratings">Ratings Analysis</option>
+            <option value="ai-insights">AI Insights</option>
           </select>
+
+          <button
+            onClick={onRefresh}
+            className="refresh-button"
+            disabled={refreshing}
+            title="Refresh data from database"
+          >
+            {refreshing ? '⟳ Refreshing...' : '⟳ Refresh'}
+          </button>
+
+          <button
+            onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+            className="theme-toggle"
+            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+          >
+            {theme === 'light' ? 'Dark' : 'Light'}
+          </button>
         </div>
       </header>
 
@@ -233,13 +717,13 @@ const Dashboard = ({ analysis }) => {
         <>
           {/* Key Metrics */}
           <div className="metrics-grid">
-            <div className="metric-card health-card" style={{ borderLeftColor: trendInfo?.color || COLORS.grey[400] }}>
+            <div className="metric-card">
               <div className="metric-icon">
                 <span className="status-indicator" style={{ background: trendInfo?.color || COLORS.grey[400] }}></span>
               </div>
               <div className="metric-content">
                 <h3>
-                  <Tooltip
+                  <InfoTooltip
                     term="Week Trend"
                     definition="Compares last 7 days average rating vs previous 7 days. Improving: getting better, Declining: getting worse, Stable: no significant change"
                   />
@@ -248,8 +732,8 @@ const Dashboard = ({ analysis }) => {
                   {trendInfo?.icon} {trendInfo?.label || 'No Data'}
                 </div>
                 <div className="metric-detail">
-                  {analysis.trends?.weekOverWeek ? (
-                    `${analysis.trends.weekOverWeek.previousWeekAvg.toFixed(1)} → ${analysis.trends.weekOverWeek.currentWeekAvg.toFixed(1)} (${analysis.trends.weekOverWeek.change >= 0 ? '+' : ''}${analysis.trends.weekOverWeek.change.toFixed(1)}%)`
+                  {analysis.trends?.week ? (
+                    `${analysis.trends.week.previousAvg.toFixed(1)} → ${analysis.trends.week.currentAvg.toFixed(1)} (${analysis.trends.week.change >= 0 ? '+' : ''}${analysis.trends.week.change.toFixed(1)}%)`
                   ) : 'Insufficient data'}
                 </div>
               </div>
@@ -259,7 +743,7 @@ const Dashboard = ({ analysis }) => {
               <div className="metric-icon">★</div>
               <div className="metric-content">
                 <h3>
-                  <Tooltip
+                  <InfoTooltip
                     term="Avg Rating"
                     definition="Average (mean) rating across all customer feedback. Formula: sum of all ratings ÷ number of ratings. Scale: 1-5 stars."
                   />
@@ -273,7 +757,7 @@ const Dashboard = ({ analysis }) => {
               <div className="metric-icon">!</div>
               <div className="metric-content">
                 <h3>
-                  <Tooltip
+                  <InfoTooltip
                     term="Active Incidents"
                     definition="Number of ongoing infrastructure incidents that are not yet resolved. These are incidents where the 'resolved_at' field is empty."
                   />
@@ -287,7 +771,7 @@ const Dashboard = ({ analysis }) => {
               <div className="metric-icon">□</div>
               <div className="metric-content">
                 <h3>
-                  <Tooltip
+                  <InfoTooltip
                     term="Open Requests"
                     definition="Number of new feature requests from Jira that have status 'New' (not yet started). These are requests waiting to be triaged or prioritized."
                   />
@@ -298,10 +782,10 @@ const Dashboard = ({ analysis }) => {
             </div>
 
             <div className="metric-card">
-              <div className="metric-icon">👍</div>
+              <div className="metric-icon">✓</div>
               <div className="metric-content">
                 <h3>
-                  <Tooltip
+                  <InfoTooltip
                     term="Positive Ratings"
                     definition="Percentage of customers who gave 4 or 5 stars, indicating satisfaction. Formula: (4-star + 5-star ratings) ÷ total ratings × 100"
                   />
@@ -316,61 +800,257 @@ const Dashboard = ({ analysis }) => {
           <div className="charts-grid">
             <div className="chart-card">
               <h3>
-                <Tooltip
+                <InfoTooltip
                   term="Rating Distribution"
                   definition="Breakdown showing how many customers gave each star rating (1-5). Helps identify patterns like bimodal distributions where ratings cluster at extremes."
                 />
               </h3>
               <div className="chart-container">
-                <Bar data={ratingBarData} options={barOptions} />
+                {metrics.totalRatings === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '3rem', color: theme === 'light' ? '#666' : '#9ca3af' }}>
+                    No data for this time period
+                  </div>
+                ) : (
+                  <Bar data={ratingBarData} options={barOptions} />
+                )}
               </div>
             </div>
 
             <div className="chart-card">
               <h3>
-                <Tooltip
+                <InfoTooltip
                   term="Top Issues (Keyword Analysis)"
                   definition="Frequency of key problem keywords found in customer comments. Uses regex to count mentions of: provisioning, failures, errors, version issues, outdated software."
                 />
               </h3>
               <div className="chart-container">
-                <Bar
-                  data={topIssuesData}
-                  options={{
-                    ...barOptions,
-                    indexAxis: 'y'
-                  }}
-                />
+                {Object.values(metrics.keywords).every(v => v === 0) ? (
+                  <div style={{ textAlign: 'center', padding: '3rem', color: theme === 'light' ? '#666' : '#9ca3af' }}>
+                    No keyword mentions found in this time period
+                  </div>
+                ) : (
+                  <Bar
+                    data={topIssuesData}
+                    options={{
+                      ...barOptions,
+                      indexAxis: 'y'
+                    }}
+                  />
+                )}
               </div>
             </div>
           </div>
 
-          {/* Key Insight Box */}
-          <div className="section-card" style={{ background: '#f8f9fa', borderLeft: '3px solid #1976d2' }}>
-            <h3 style={{ color: '#1976d2' }}>
-              📊 Key Insight: <Tooltip
-                term="Bimodal Distribution"
-                definition="A distribution with two peaks instead of one. In this case: many 5-star ratings (love it) and many 1-star ratings (hate it), but few ratings in the middle. Indicates reliability issues rather than product quality issues."
-              />
-            </h3>
-            <div style={{ color: '#555', lineHeight: '1.7' }}>
-              <p style={{ marginBottom: '0.75rem' }}>
-                <strong>The paradox:</strong> 34% gave 5 stars (most common rating), yet only 47% gave 4-5 stars overall.
-              </p>
-              <p style={{ marginBottom: '0.75rem' }}>
-                <strong>Why:</strong> This is a bimodal distribution with two peaks:
-              </p>
-              <ul style={{ marginLeft: '1.5rem', marginBottom: '0.75rem' }}>
-                <li>🟢 <strong>33.9% gave 5 stars</strong> — when it works, customers love it</li>
-                <li>🔴 <strong>28.1% gave 1 star</strong> — when it breaks, customers are frustrated</li>
-                <li>🟡 <strong>Only 13.5% gave 4 stars</strong> — very few "satisfied but not amazed"</li>
-              </ul>
-              <p style={{ margin: 0, paddingTop: '0.5rem', borderTop: '1px solid #e0e0e0' }}>
-                <strong>Bottom line:</strong> This isn't a product problem, it's a <strong>reliability problem</strong>.
-                Reducing 1-star ratings from 28% to 10% would boost positive ratings from 47% to 65%.
-              </p>
+          {/* Rating Trend Comparison */}
+          {getTrendChartData() && (
+            <div className="chart-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <h3>
+                  <InfoTooltip
+                    term="Rating Distribution Trends"
+                    definition="Compare how rating distribution (% of each star rating) has changed between time periods. Shows which star ratings are increasing or decreasing."
+                  />
+                </h3>
+                <select
+                  value={trendPeriod}
+                  onChange={(e) => setTrendPeriod(e.target.value)}
+                  className="trend-period-select"
+                >
+                  <option value="week">Week Comparison</option>
+                  <option value="month">Month Comparison</option>
+                  <option value="year">6-Month Comparison</option>
+                </select>
+              </div>
+              <div className="chart-container">
+                <Line
+                  data={getTrendChartData()}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                      legend: {
+                        position: 'bottom',
+                        labels: {
+                          padding: 15,
+                          font: { size: 11, family: "Open Sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" },
+                          color: theme === 'light' ? COLORS.grey[700] : '#c9d1d9'
+                        }
+                      },
+                      tooltip: {
+                        backgroundColor: theme === 'light' ? COLORS.grey[900] : '#1a2332',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        padding: 12,
+                        cornerRadius: 4,
+                        borderColor: theme === 'light' ? 'transparent' : '#3d4f66',
+                        borderWidth: theme === 'light' ? 0 : 1,
+                        callbacks: {
+                          label: function(context) {
+                            // For average markers (triangles), just show the number
+                            if (context.dataset.avgValue !== undefined) {
+                              return context.dataset.avgValue.toFixed(1)
+                            }
+                            return `${context.dataset.label}: ${context.parsed.y}%`
+                          }
+                        }
+                      }
+                    },
+                    scales: {
+                      y: {
+                        beginAtZero: true,
+                        grid: {
+                          color: theme === 'light' ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)',
+                          drawBorder: false
+                        },
+                        ticks: {
+                          color: theme === 'light' ? COLORS.grey[600] : '#e8eef5',
+                          font: { size: 11, family: "'Open Sans', sans-serif" },
+                          callback: function(value) {
+                            return value + '%'
+                          }
+                        },
+                        title: {
+                          display: true,
+                          text: '% of Ratings',
+                          color: theme === 'light' ? COLORS.grey[700] : '#e8eef5',
+                          font: { size: 12, weight: '600', family: "'Open Sans', sans-serif" }
+                        }
+                      },
+                      x: {
+                        type: 'linear',
+                        min: 0.8,
+                        max: 5.2,
+                        grid: {
+                          display: false
+                        },
+                        ticks: {
+                          color: theme === 'light' ? COLORS.grey[600] : '#e8eef5',
+                          font: { size: 11, family: "'Open Sans', sans-serif" },
+                          stepSize: 1,
+                          values: [1, 2, 3, 4, 5],
+                          callback: function(value) {
+                            if ([1, 2, 3, 4, 5].includes(value)) {
+                              return value + ' Star' + (value === 1 ? '' : 's')
+                            }
+                            return null
+                          }
+                        },
+                        afterBuildTicks: function(axis) {
+                          axis.ticks = [1, 2, 3, 4, 5].map(v => ({ value: v }))
+                        }
+                      }
+                    }
+                  }}
+                />
+              </div>
+              <div className="trend-legend">
+                <span className="trend-count">
+                  n<sub>curr</sub> = {analysis.trends[trendPeriod].currentCount}
+                </span>
+                {' '}
+                <span className="trend-count">
+                  n<sub>prev</sub> = {analysis.trends[trendPeriod].previousCount}
+                </span>
+                {analysis.trends[trendPeriod].change !== undefined && (
+                  <>
+                    {' • '}
+                    <span className="trend-summary" style={{
+                      color: analysis.trends[trendPeriod].direction === 'improving' ? COLORS.success :
+                             analysis.trends[trendPeriod].direction === 'declining' ? COLORS.error :
+                             theme === 'light' ? COLORS.grey[600] : '#9ca3af'
+                    }}>
+                      Average {analysis.trends[trendPeriod].direction === 'improving' ? 'improved' :
+                               analysis.trends[trendPeriod].direction === 'declining' ? 'declined' :
+                               'unchanged'} from {analysis.trends[trendPeriod].previousAvg.toFixed(1)} to {analysis.trends[trendPeriod].currentAvg.toFixed(1)} ({analysis.trends[trendPeriod].change >= 0 ? '+' : ''}{analysis.trends[trendPeriod].change.toFixed(1)}%)
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
+          )}
+
+          {/* Top Issues Summary (from AI Insights) */}
+          {aiInsights && aiInsights.results && aiInsights.results.length > 0 && (() => {
+            // Get actionable comments
+            const actionableResults = aiInsights.results.filter(r => r.quality_score > 50 && r.insights)
+
+            // Count issues by category and priority
+            const issueCounts = {}
+            actionableResults.forEach(r => {
+              if (r.insights && r.insights.category) {
+                const key = r.insights.category
+                if (!issueCounts[key]) {
+                  issueCounts[key] = {
+                    category: key,
+                    count: 0,
+                    highPriority: 0,
+                    avgRating: 0,
+                    totalRating: 0,
+                    examples: []
+                  }
+                }
+                issueCounts[key].count++
+                if (r.insights.priority === 'critical' || r.insights.priority === 'high') {
+                  issueCounts[key].highPriority++
+                }
+                issueCounts[key].totalRating += r.rating
+                if (issueCounts[key].examples.length < 3) {
+                  issueCounts[key].examples.push({
+                    comment: r.comment,
+                    problem: r.insights.specific_problem,
+                    rating: r.rating
+                  })
+                }
+              }
+            })
+
+            // Calculate average ratings and sort
+            Object.values(issueCounts).forEach(issue => {
+              issue.avgRating = issue.totalRating / issue.count
+            })
+
+            // Sort by: high priority count desc, then total count desc, then avg rating asc
+            const topIssues = Object.values(issueCounts)
+              .sort((a, b) => {
+                if (b.highPriority !== a.highPriority) return b.highPriority - a.highPriority
+                if (b.count !== a.count) return b.count - a.count
+                return a.avgRating - b.avgRating
+              })
+              .slice(0, 3)
+
+            if (topIssues.length === 0) return null
+
+            return (
+              <div className="section-card top-issues-summary">
+                <h3>
+                  <span className="status-indicator" style={{ background: COLORS.warning }}></span>
+                  Key Action Items
+                </h3>
+                <p className="section-subtitle">
+                  Top {topIssues.length} issues from AI analysis of customer feedback
+                </p>
+                <div className="action-items">
+                  {topIssues.map((issue, idx) => (
+                    <div key={issue.category} className="action-item">
+                      <div className="action-item-header">
+                        <span className="action-item-number">{idx + 1}</span>
+                        <h4>{issue.category.charAt(0).toUpperCase() + issue.category.slice(1).replace(/_/g, ' ')}</h4>
+                        <span className="action-item-badge">
+                          {issue.count} mention{issue.count !== 1 ? 's' : ''}
+                          {issue.highPriority > 0 && ` • ${issue.highPriority} high priority`}
+                        </span>
+                      </div>
+                      {issue.examples[0] && (
+                        <p className="action-item-example">
+                          "{issue.examples[0].problem || issue.examples[0].comment}"
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )
+          })()}
 
           {/* Recent Low Ratings */}
           {metrics.recentLowRatings.length > 0 && (
@@ -379,10 +1059,10 @@ const Dashboard = ({ analysis }) => {
                 <span className="status-indicator" style={{ background: COLORS.error }}></span>
                 Recent Low Ratings — Action Required
               </h3>
-              <p style={{ color: '#666', fontSize: '0.9rem', marginTop: '-0.5rem', marginBottom: '1rem' }}>
+              <p className="section-subtitle">
                 Showing 1-2 star ratings from the last 30 days
               </p>
-              <div className="table-container">
+              <div className="table-container" style={{ maxHeight: '500px', overflowY: 'auto' }}>
                 <table className="feedback-table">
                   <thead>
                     <tr>
@@ -411,7 +1091,7 @@ const Dashboard = ({ analysis }) => {
                         <td className="comment-cell">{rating.comment}</td>
                         <td>
                           <code
-                            style={{ fontSize: '0.85rem', color: '#666', cursor: 'pointer' }}
+                            className="request-id-code"
                             title={rating.requestId}
                           >
                             {rating.requestIdShort}
@@ -431,8 +1111,8 @@ const Dashboard = ({ analysis }) => {
       {view === 'ratings' && (
         <div className="deep-dive">
           <h2>Ratings Analysis</h2>
-          <div className="charts-grid">
-            <div className="chart-card wide">
+          <div className="ratings-analysis-grid">
+            <div className="chart-card">
               <h3>Rating Distribution</h3>
               <div className="chart-container">
                 <Bar data={ratingBarData} options={barOptions} />
@@ -443,19 +1123,19 @@ const Dashboard = ({ analysis }) => {
               <ul className="stats-list">
                 <li>Total Ratings <strong>{metrics.totalRatings}</strong></li>
                 <li>
-                  <Tooltip
+                  <InfoTooltip
                     term="Average"
                     definition="Mean rating: sum of all ratings ÷ number of ratings"
                   /> <strong>{metrics.avgRating.toFixed(1)}/5</strong>
                 </li>
                 <li>
-                  <Tooltip
+                  <InfoTooltip
                     term="Positive"
                     definition="Percentage who gave 4-5 stars"
                   /> <strong>{metrics.positivePercentage.toFixed(1)}%</strong>
                 </li>
                 <li>
-                  <Tooltip
+                  <InfoTooltip
                     term="Negative"
                     definition="Percentage who gave 1-2 stars"
                   /> <strong>{metrics.negativePercentage.toFixed(1)}%</strong>
@@ -465,6 +1145,24 @@ const Dashboard = ({ analysis }) => {
           </div>
         </div>
       )}
+
+      {/* AI Insights */}
+      {view === 'ai-insights' && (() => {
+        try {
+          return renderAIInsights()
+        } catch (error) {
+          console.error('AI Insights render error:', error)
+          return (
+            <div className="ai-insights">
+              <h2>AI Insights</h2>
+              <div className="section-card">
+                <p style={{color: 'red'}}>Error rendering AI Insights: {error.message}</p>
+                <p>Check browser console for details.</p>
+              </div>
+            </div>
+          )
+        }
+      })()}
 
     </div>
   )
