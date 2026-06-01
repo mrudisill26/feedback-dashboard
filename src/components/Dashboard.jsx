@@ -28,8 +28,10 @@ const COLORS = {
 }
 
 const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
+  console.log('Dashboard render', { view: 'will be set', analysis: !!analysis, aiInsights: !!aiInsights })
   const [timeRange, setTimeRange] = useState('all')
   const [view, setView] = useState('overview')
+  console.log('Dashboard state initialized', { view, timeRange })
   const [trendPeriod, setTrendPeriod] = useState('week')
   const [tooltip, setTooltip] = useState({ visible: false, text: '', x: 0, y: 0 })
   const [theme, setTheme] = useState('dark')
@@ -1202,49 +1204,13 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
         try {
           return (
             <>
-              {/* Key Metrics for Ratings View */}
-              <div className="metrics-grid">
-            <div className="metric-card">
-              <div className="metric-icon">★</div>
-              <div className="metric-content">
-                <h3>Average Rating</h3>
-                <div className="metric-value">{metrics.avgRating.toFixed(2)}/5</div>
-                <div className="metric-detail">{metrics.totalRatings} total ratings</div>
+              {/* Rating Analysis Header */}
+              <div className="section-card" style={{ marginBottom: '1.25rem' }}>
+                <h2>Rating Distribution Analysis</h2>
+                <p className="section-subtitle">
+                  Deep dive into how customers rate the platform across {metrics.totalRatings} total ratings
+                </p>
               </div>
-            </div>
-            <div className="metric-card">
-              <div className="metric-icon">✓</div>
-              <div className="metric-content">
-                <h3>Positive Ratings</h3>
-                <div className="metric-value">{metrics.positivePercentage.toFixed(1)}%</div>
-                <div className="metric-detail">4-5 stars</div>
-              </div>
-            </div>
-            <div className="metric-card">
-              <div className="metric-icon">✗</div>
-              <div className="metric-content">
-                <h3>Negative Ratings</h3>
-                <div className="metric-value">{metrics.negativePercentage.toFixed(1)}%</div>
-                <div className="metric-detail">1-2 stars</div>
-              </div>
-            </div>
-            <div className="metric-card">
-              <div className="metric-icon">
-                <span className="status-indicator" style={{ background: trendInfo?.color || COLORS.grey[400] }}></span>
-              </div>
-              <div className="metric-content">
-                <h3>Week Trend</h3>
-                <div className="metric-value" style={{ color: trendInfo?.color || COLORS.grey[400] }}>
-                  {trendInfo?.icon} {trendInfo?.label || 'No Data'}
-                </div>
-                <div className="metric-detail">
-                  {analysis.trends?.week ? (
-                    `${analysis.trends.week.previousAvg.toFixed(2)} → ${analysis.trends.week.currentAvg.toFixed(2)}`
-                  ) : 'Insufficient data'}
-                </div>
-              </div>
-            </div>
-          </div>
 
           {/* Charts - Now in Ratings View */}
           <div className="charts-grid">
@@ -1755,57 +1721,6 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
               <p style={{ color: theme === 'light' ? '#666' : '#9ca3af', fontSize: '0.9rem', marginTop: '0.5rem' }}>
                 Check browser console for details.
               </p>
-            </div>
-          )
-        }
-      })()}
-
-      {/* Ratings Deep Dive */}
-      {view === 'ratings' && (() => {
-        try {
-          return (
-        <div className="deep-dive">
-          <h2>Ratings Analysis</h2>
-          <div className="ratings-analysis-grid">
-            <div className="chart-card">
-              <h3>Rating Distribution</h3>
-              <div className="chart-container">
-                <Bar data={ratingBarData} options={barOptions} />
-              </div>
-            </div>
-            <div className="stats-card">
-              <h3>Statistics</h3>
-              <ul className="stats-list">
-                <li>Total Ratings <strong>{metrics.totalRatings}</strong></li>
-                <li>
-                  <InfoTooltip
-                    term="Average"
-                    definition="Mean rating: sum of all ratings ÷ number of ratings"
-                  /> <strong>{metrics.avgRating.toFixed(1)}/5</strong>
-                </li>
-                <li>
-                  <InfoTooltip
-                    term="Positive"
-                    definition="Percentage who gave 4-5 stars"
-                  /> <strong>{metrics.positivePercentage.toFixed(1)}%</strong>
-                </li>
-                <li>
-                  <InfoTooltip
-                    term="Negative"
-                    definition="Percentage who gave 1-2 stars"
-                  /> <strong>{metrics.negativePercentage.toFixed(1)}%</strong>
-                </li>
-              </ul>
-            </div>
-          </div>
-            </div>
-          )
-        } catch (error) {
-          console.error('Ratings deep dive error:', error)
-          return (
-            <div className="section-card">
-              <h2>Ratings Deep Dive</h2>
-              <p style={{ color: 'red' }}>Error loading ratings analysis: {error.message}</p>
             </div>
           )
         }
