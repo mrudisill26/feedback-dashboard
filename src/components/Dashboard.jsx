@@ -63,6 +63,16 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
   // Get pre-computed metrics for selected time range
   const metrics = analysis.metrics[timeRange]
 
+  if (!metrics) {
+    return (
+      <div className={`dashboard ${theme}-mode`}>
+        <div style={{ padding: '2rem', textAlign: 'center', color: theme === 'light' ? '#666' : '#9ca3af' }}>
+          No data available for the selected time range
+        </div>
+      </div>
+    )
+  }
+
   // Info tooltip helper component
   const InfoTooltip = ({ term, definition }) => {
     const handleMouseEnter = (e) => {
