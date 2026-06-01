@@ -705,7 +705,8 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
             onChange={(e) => setView(e.target.value)}
             className="view-select"
           >
-            <option value="overview">Overview</option>
+            <option value="overview">Overview (Executive)</option>
+            <option value="labs">Labs Performance</option>
             <option value="ratings">Ratings Analysis</option>
             <option value="ai-insights">AI Insights</option>
           </select>
@@ -729,10 +730,106 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
         </div>
       </header>
 
-      {/* Overview Dashboard */}
+      {/* Executive Overview */}
       {view === 'overview' && (
         <>
-          {/* Key Metrics */}
+          {/* Executive Summary - Health Score + Top Priorities */}
+          <div style={{ display: 'grid', gridTemplateColumns: '350px 1fr', gap: '1.25rem', marginBottom: '1.25rem' }}>
+            {/* Platform Health Score */}
+            {analysis.healthScore && (
+              <div
+                className="section-card"
+                style={{
+                  background: analysis.healthScore.overall >= 80 ? 'linear-gradient(135deg, #2e7d32 0%, #388e3c 100%)' :
+                              analysis.healthScore.overall >= 60 ? 'linear-gradient(135deg, #ed6c02 0%, #f57c00 100%)' :
+                              'linear-gradient(135deg, #d32f2f 0%, #e53935 100%)',
+                  color: 'white',
+                  padding: '1.25rem',
+                  textAlign: 'center',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center'
+                }}
+              >
+                <h2 style={{ fontSize: '0.8rem', opacity: 0.9, marginBottom: '0.35rem', color: 'white' }}>PLATFORM HEALTH SCORE</h2>
+                <div style={{ fontSize: '3rem', fontWeight: '700', lineHeight: '1', color: 'white', marginBottom: '0.35rem' }}>
+                  {analysis.healthScore.overall}<span style={{ fontSize: '1.5rem', opacity: 0.8 }}>/100</span>
+                </div>
+                <div style={{ fontSize: '0.85rem', marginBottom: '0.75rem', opacity: 0.9, color: 'white' }}>
+                  {analysis.trends?.week && `${analysis.trends.week.change >= 0 ? '↑' : '↓'} ${Math.abs(analysis.trends.week.change).toFixed(1)}% from last week`}
+                </div>
+                <div style={{
+                  fontSize: '0.85rem',
+                  opacity: 0.85,
+                  color: 'white',
+                  borderTop: '1px solid rgba(255,255,255,0.3)',
+                  paddingTop: '0.75rem',
+                  textAlign: 'center'
+                }}>
+                  <div style={{ marginBottom: '0.35rem' }}><strong>Calculation:</strong></div>
+                  <div>Rating: {analysis.healthScore.components.rating}/40</div>
+                  <div>Incidents: {analysis.healthScore.components.incidents}/30</div>
+                  <div>Trend: {analysis.healthScore.components.trend}/20</div>
+                  <div>Issue Rate: {analysis.healthScore.components.issueRate}/10</div>
+                </div>
+              </div>
+            )}
+
+            {/* Top 3 Priorities */}
+            {analysis.priorities && analysis.priorities.length > 0 && (
+              <div className="section-card">
+                <h3>
+                  <span className="status-indicator" style={{ background: COLORS.error }}></span>
+                  Top Priorities This Week
+                </h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '0.75rem' }}>
+                  {analysis.priorities.map((priority, index) => (
+                    <div
+                      key={index}
+                      style={{
+                        padding: '0.65rem 0.75rem',
+                        borderLeft: `4px solid ${
+                          priority.severity === 'CRITICAL' ? COLORS.error :
+                          priority.severity === 'HIGH' ? COLORS.warning :
+                          COLORS.grey[500]
+                        }`,
+                        background: theme === 'light' ? '#fafafa' : '#1a2332',
+                        borderRadius: '4px'
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.35rem' }}>
+                        <span style={{
+                          fontSize: '0.7rem',
+                          fontWeight: '700',
+                          padding: '0.2rem 0.4rem',
+                          borderRadius: '3px',
+                          background: priority.severity === 'CRITICAL' ? COLORS.error :
+                                     priority.severity === 'HIGH' ? COLORS.warning :
+                                     COLORS.grey[600],
+                          color: 'white'
+                        }}>
+                          {index + 1}. {priority.severity}
+                        </span>
+                        <span style={{ fontSize: '0.8rem', color: theme === 'light' ? '#666' : '#9ca3af' }}>
+                          → {priority.owner}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '0.95rem', fontWeight: '600', marginBottom: '0.25rem', color: theme === 'light' ? '#1a1a1a' : '#e8eef5' }}>
+                        {priority.title}
+                      </div>
+                      <div style={{ fontSize: '0.8rem', color: theme === 'light' ? '#888' : '#9ca3af' }}>
+                        {priority.type === 'platform' ? `Platform-wide (${priority.affectedCount} affected)` :
+                         priority.type === 'lab' ? `Lab-specific (${priority.affectedCount} ratings)` :
+                         `Trend analysis (${priority.affectedCount} ratings)`}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Quick Stats - Condensed */}
           <div className="metrics-grid">
             <div className="metric-card">
               <div className="metric-icon">
@@ -813,7 +910,313 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
             </div>
           </div>
 
-          {/* Charts */}
+          {/* Platform-Wide Issues - Moved up in Overview */}
+          {analysis.platformIssues && analysis.platformIssues.length > 0 && (
+            <div className="section-card">
+              <h3>
+                <span className="status-indicator" style={{ background: COLORS.error }}></span>
+                Platform-Wide Issues
+              </h3>
+              <p className="section-subtitle">
+                Issues affecting multiple labs (not lab-specific) - Click any row to see detailed feedback by lab
+              </p>
+              <div className="table-container" style={{ maxHeight: '600px', overflowY: 'auto' }}>
+                <table className="feedback-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '30px' }}></th>
+                      <th>Issue Pattern</th>
+                      <th>Total Mentions</th>
+                      <th>Labs Affected</th>
+                      <th>Avg Rating</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {analysis.platformIssues.map((issue, index) => (
+                      <>
+                        <tr
+                          key={index}
+                          onClick={() => setExpandedIssue(expandedIssue === index ? null : index)}
+                          style={{
+                            cursor: 'pointer',
+                            backgroundColor: expandedIssue === index
+                              ? (theme === 'light' ? '#f5f5f5' : '#1e2936')
+                              : 'transparent'
+                          }}
+                        >
+                          <td style={{ textAlign: 'center', fontSize: '0.9rem' }}>
+                            {expandedIssue === index ? '▼' : '▶'}
+                          </td>
+                          <td style={{ fontWeight: '600' }}>{issue.pattern}</td>
+                          <td>{issue.totalMentions}</td>
+                          <td>
+                            <span style={{
+                              color: issue.affectedLabCount > 10 ? COLORS.error :
+                                     issue.affectedLabCount > 5 ? COLORS.warning :
+                                     theme === 'light' ? COLORS.grey[700] : '#e8eef5',
+                              fontWeight: issue.affectedLabCount > 10 ? '600' : '400'
+                            }}>
+                              {issue.affectedLabCount} labs
+                            </span>
+                          </td>
+                          <td>
+                            <span className="rating-badge low">
+                              {issue.avgRating}/5
+                            </span>
+                          </td>
+                        </tr>
+                        {expandedIssue === index && issue.labFeedback && (
+                          <tr key={`${index}-expanded`}>
+                            <td colSpan={5} style={{
+                              backgroundColor: theme === 'light' ? '#fafafa' : '#0d1117',
+                              padding: '1rem'
+                            }}>
+                              <div style={{ marginBottom: '0.75rem', fontWeight: '600', fontSize: '1rem' }}>
+                                Feedback by Lab ({issue.affectedLabCount} labs):
+                              </div>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxHeight: '500px', overflowY: 'auto' }}>
+                                {issue.labFeedback.map((labData, labIndex) => (
+                                  <div key={labIndex} style={{
+                                    padding: '0.75rem',
+                                    background: theme === 'light' ? '#ffffff' : '#1a2332',
+                                    borderRadius: '4px',
+                                    border: `1px solid ${theme === 'light' ? '#e0e0e0' : '#2d3a4d'}`
+                                  }}>
+                                    <div style={{
+                                      display: 'flex',
+                                      justifyContent: 'space-between',
+                                      marginBottom: '0.5rem',
+                                      paddingBottom: '0.5rem',
+                                      borderBottom: `1px solid ${theme === 'light' ? '#e0e0e0' : '#2d3a4d'}`
+                                    }}>
+                                      <span style={{ fontWeight: '600', color: theme === 'light' ? '#1a1a1a' : '#e8eef5' }}>
+                                        {labData.labName}
+                                      </span>
+                                      <span style={{ fontSize: '0.85rem', color: theme === 'light' ? '#666' : '#9ca3af' }}>
+                                        {labData.count} mentions • Avg: {labData.avgRating}/5
+                                      </span>
+                                    </div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                                      {labData.comments.map((comment, commentIndex) => (
+                                        <div key={commentIndex} style={{
+                                          fontSize: '0.9rem',
+                                          padding: '0.5rem',
+                                          background: theme === 'light' ? '#f5f5f5' : '#0d1117',
+                                          borderRadius: '3px',
+                                          borderLeft: `3px solid ${comment.rating <= 2 ? COLORS.error : COLORS.warning}`
+                                        }}>
+                                          <div style={{ marginBottom: '0.25rem' }}>
+                                            <span className="rating-badge low" style={{ fontSize: '0.75rem', padding: '0.15rem 0.35rem' }}>
+                                              {comment.rating}/5
+                                            </span>
+                                            <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: theme === 'light' ? '#888' : '#9ca3af' }}>
+                                              {comment.date}
+                                            </span>
+                                          </div>
+                                          <div style={{ color: theme === 'light' ? '#333' : '#c9d1d9' }}>
+                                            {comment.comment}
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="section-subtitle" style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}>
+                Showing top 5 - these require infrastructure/platform team attention
+              </p>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Labs Performance View */}
+      {view === 'labs' && (
+        <>
+          {/* Key Metrics for Labs View */}
+          <div className="metrics-grid">
+            <div className="metric-card">
+              <div className="metric-icon">□</div>
+              <div className="metric-content">
+                <h3>Total Labs</h3>
+                <div className="metric-value">{metrics.labStats?.length || 0}</div>
+                <div className="metric-detail">With feedback data</div>
+              </div>
+            </div>
+            <div className="metric-card">
+              <div className="metric-icon">!</div>
+              <div className="metric-content">
+                <h3>High Issue Rate</h3>
+                <div className="metric-value">
+                  {metrics.labStats?.filter(lab => lab.lowRatingPct > 50 && lab.totalRatings >= 10).length || 0}
+                </div>
+                <div className="metric-detail">{'>'}50% low ratings, ≥10 reviews</div>
+              </div>
+            </div>
+            <div className="metric-card">
+              <div className="metric-icon">✓</div>
+              <div className="metric-content">
+                <h3>Healthy Labs</h3>
+                <div className="metric-value">
+                  {metrics.labStats?.filter(lab => lab.lowRatingPct < 20 && lab.totalRatings >= 10).length || 0}
+                </div>
+                <div className="metric-detail">{'<'}20% low ratings, ≥10 reviews</div>
+              </div>
+            </div>
+            <div className="metric-card">
+              <div className="metric-icon">★</div>
+              <div className="metric-content">
+                <h3>Avg Lab Rating</h3>
+                <div className="metric-value">{metrics.avgRating.toFixed(2)}/5</div>
+                <div className="metric-detail">Across all labs</div>
+              </div>
+            </div>
+          </div>
+
+          {/* All Labs Table - Moved from Overview */}
+          {metrics.labStats && metrics.labStats.length > 0 && (() => {
+            // Apply filters
+            let filteredLabs = metrics.labStats
+
+            // Filter by minimum ratings
+            if (minRatings !== 'all') {
+              const threshold = parseInt(minRatings)
+              filteredLabs = filteredLabs.filter(lab => lab.totalRatings >= threshold)
+            }
+
+            // Filter by search text
+            filteredLabs = filteredLabs.filter(lab =>
+              lab.labName.toLowerCase().includes(labSearchFilter.toLowerCase())
+            )
+
+            return (
+              <div className="section-card">
+                <h3>
+                  All Labs Ranked by Issue Rate
+                </h3>
+                <p className="section-subtitle">
+                  All labs sorted by percentage of low ratings (1-2 stars) - {filteredLabs.length} of {metrics.labStats.length} labs shown
+                </p>
+                <div style={{ marginBottom: '1rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <select
+                    value={minRatings}
+                    onChange={(e) => setMinRatings(e.target.value)}
+                    className="time-range-select"
+                    style={{ width: '200px' }}
+                  >
+                    <option value="all">All Labs</option>
+                    <option value="5">≥5 ratings</option>
+                    <option value="10">≥10 ratings</option>
+                    <option value="20">≥20 ratings</option>
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="Search labs..."
+                    value={labSearchFilter}
+                    onChange={(e) => setLabSearchFilter(e.target.value)}
+                    className="time-range-select"
+                    style={{ width: '300px' }}
+                  />
+                </div>
+                <div className="table-container" style={{ maxHeight: '600px', overflowY: 'auto' }}>
+                  <table className="feedback-table">
+                    <thead>
+                      <tr>
+                        <th>Lab Name</th>
+                        <th>Total Ratings</th>
+                        <th>Avg Rating</th>
+                        <th>Low Ratings</th>
+                        <th>Issue Rate</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredLabs.map((lab, index) => (
+                        <tr key={index}>
+                          <td style={{ maxWidth: '400px' }}>{lab.labName}</td>
+                          <td>{lab.totalRatings}</td>
+                          <td>
+                            <span className={`rating-badge ${lab.avgRating < 3 ? 'low' : ''}`}>
+                              {lab.avgRating}/5
+                            </span>
+                          </td>
+                          <td>{lab.lowRatingCount}</td>
+                          <td>
+                            <span style={{
+                              color: lab.lowRatingPct > 20 ? COLORS.error :
+                                     lab.lowRatingPct > 10 ? COLORS.warning :
+                                     theme === 'light' ? COLORS.grey[700] : '#e8eef5',
+                              fontWeight: lab.lowRatingPct > 20 ? '600' : '400'
+                            }}>
+                              {lab.lowRatingPct}%
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )
+          })()}
+        </>
+      )}
+
+      {/* Ratings Analysis View - Detailed charts moved here */}
+      {view === 'ratings' && (
+        <>
+          {/* Key Metrics for Ratings View */}
+          <div className="metrics-grid">
+            <div className="metric-card">
+              <div className="metric-icon">★</div>
+              <div className="metric-content">
+                <h3>Average Rating</h3>
+                <div className="metric-value">{metrics.avgRating.toFixed(2)}/5</div>
+                <div className="metric-detail">{metrics.totalRatings} total ratings</div>
+              </div>
+            </div>
+            <div className="metric-card">
+              <div className="metric-icon">✓</div>
+              <div className="metric-content">
+                <h3>Positive Ratings</h3>
+                <div className="metric-value">{metrics.positivePercentage.toFixed(1)}%</div>
+                <div className="metric-detail">4-5 stars</div>
+              </div>
+            </div>
+            <div className="metric-card">
+              <div className="metric-icon">✗</div>
+              <div className="metric-content">
+                <h3>Negative Ratings</h3>
+                <div className="metric-value">{metrics.negativePercentage.toFixed(1)}%</div>
+                <div className="metric-detail">1-2 stars</div>
+              </div>
+            </div>
+            <div className="metric-card">
+              <div className="metric-icon">
+                <span className="status-indicator" style={{ background: trendInfo?.color || COLORS.grey[400] }}></span>
+              </div>
+              <div className="metric-content">
+                <h3>Week Trend</h3>
+                <div className="metric-value" style={{ color: trendInfo?.color || COLORS.grey[400] }}>
+                  {trendInfo?.icon} {trendInfo?.label || 'No Data'}
+                </div>
+                <div className="metric-detail">
+                  {analysis.trends?.week ? (
+                    `${analysis.trends.week.previousAvg.toFixed(2)} → ${analysis.trends.week.currentAvg.toFixed(2)}`
+                  ) : 'Insufficient data'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Charts - Now in Ratings View */}
           <div className="charts-grid">
             <div className="chart-card">
               <h3>

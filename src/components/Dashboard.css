@@ -6,6 +6,7 @@
   background: #fafafa;
   min-height: 100vh;
   font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 15px;
 }
 
 .dashboard.light-mode .dashboard-header {
@@ -30,6 +31,7 @@
   background: #0a1929;
   min-height: 100vh;
   font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 15px;
 }
 
 .dashboard.dark-mode .dashboard-header {
@@ -260,9 +262,9 @@
 /* Metrics Grid */
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.25rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 /* Metric Cards - Shared */
@@ -307,7 +309,7 @@
 }
 
 .metric-content h3 {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   margin-bottom: 0.5rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -315,14 +317,14 @@
 }
 
 .metric-value {
-  font-size: 1.75rem;
+  font-size: 1.9rem;
   font-weight: 600;
   margin-bottom: 0.25rem;
   letter-spacing: -0.02em;
 }
 
 .metric-detail {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 }
 
 /* Light Mode Metric Cards */
@@ -434,13 +436,13 @@
 
 /* Section Card */
 .section-card {
-  padding: 1.5rem;
+  padding: 1.25rem;
   border-radius: 4px;
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
 }
 
 .section-card h3 {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   font-size: 1rem;
   font-weight: 600;
   display: flex;
