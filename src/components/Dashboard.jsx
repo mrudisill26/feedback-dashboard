@@ -1198,10 +1198,12 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
       )}
 
       {/* Ratings Analysis View - Detailed charts moved here */}
-      {view === 'ratings' && (
-        <>
-          {/* Key Metrics for Ratings View */}
-          <div className="metrics-grid">
+      {view === 'ratings' && (() => {
+        try {
+          return (
+            <>
+              {/* Key Metrics for Ratings View */}
+              <div className="metrics-grid">
             <div className="metric-card">
               <div className="metric-icon">★</div>
               <div className="metric-content">
@@ -1742,11 +1744,26 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
               </div>
             </div>
           )}
-        </>
-      )}
+            </>
+          )
+        } catch (error) {
+          console.error('Ratings view error:', error)
+          return (
+            <div className="section-card">
+              <h2>Ratings Analysis</h2>
+              <p style={{ color: 'red' }}>Error loading ratings view: {error.message}</p>
+              <p style={{ color: theme === 'light' ? '#666' : '#9ca3af', fontSize: '0.9rem', marginTop: '0.5rem' }}>
+                Check browser console for details.
+              </p>
+            </div>
+          )
+        }
+      })()}
 
       {/* Ratings Deep Dive */}
-      {view === 'ratings' && (
+      {view === 'ratings' && (() => {
+        try {
+          return (
         <div className="deep-dive">
           <h2>Ratings Analysis</h2>
           <div className="ratings-analysis-grid">
@@ -1781,8 +1798,18 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
               </ul>
             </div>
           </div>
-        </div>
-      )}
+            </div>
+          )
+        } catch (error) {
+          console.error('Ratings deep dive error:', error)
+          return (
+            <div className="section-card">
+              <h2>Ratings Deep Dive</h2>
+              <p style={{ color: 'red' }}>Error loading ratings analysis: {error.message}</p>
+            </div>
+          )
+        }
+      })()}
 
       {/* AI Insights */}
       {view === 'ai-insights' && (() => {
