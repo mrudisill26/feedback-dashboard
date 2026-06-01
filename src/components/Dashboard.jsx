@@ -375,23 +375,31 @@ const Dashboard = ({ analysis, aiInsights, onRefresh, refreshing }) => {
   }, [aiInsights, view, timeRange, sortColumn, sortDirection])
 
   const renderAIInsights = () => {
+    console.log('renderAIInsights called', { aiInsights: !!aiInsights, aiInsightsData: !!aiInsightsData, view })
+
     if (!aiInsights) {
+      console.log('No aiInsights data')
       return (
-        <div className="section-card">
+        <div className="ai-insights">
           <h2>AI Insights</h2>
-          <p style={{ color: theme === 'light' ? '#666' : '#9ca3af' }}>AI analysis data not available.</p>
-          <p style={{ color: theme === 'light' ? '#666' : '#9ca3af', fontSize: '0.9rem', marginTop: '0.5rem' }}>
-            Run the AI analysis script to generate insights.
-          </p>
+          <div className="section-card">
+            <p style={{ color: theme === 'light' ? '#666' : '#9ca3af' }}>AI analysis data not available.</p>
+            <p style={{ color: theme === 'light' ? '#666' : '#9ca3af', fontSize: '0.9rem', marginTop: '0.5rem' }}>
+              Run the AI analysis script to generate insights.
+            </p>
+          </div>
         </div>
       )
     }
 
     if (!aiInsightsData) {
+      console.log('No aiInsightsData computed')
       return (
-        <div className="section-card">
+        <div className="ai-insights">
           <h2>AI Insights</h2>
-          <p style={{ color: theme === 'light' ? '#666' : '#9ca3af' }}>Loading AI insights data...</p>
+          <div className="section-card">
+            <p style={{ color: theme === 'light' ? '#666' : '#9ca3af' }}>Processing AI insights data...</p>
+          </div>
         </div>
       )
     }
