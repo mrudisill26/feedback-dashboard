@@ -1,0 +1,5 @@
+{
+  "slack_bot_token": "xoxb-YOUR-BOT-TOKEN-HERE",
+  "channel_id": "C1234567890",
+  "lookback_days": 90
+}
